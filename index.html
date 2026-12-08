@@ -1,87 +1,120 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Smart Food Allergy System</title>
-    <link rel="stylesheet" href="style.css">
-</head>
+// Allergy stored in the NFC card
+// Change this value to test different cards
 
-<body>
+let allergy = "Chicken";
 
-<header>
-    <h1>🍽️ Smart Food Assistant</h1>
-    <p>Safe Food Choices Made Easy!</p>
-</header>
+// Food menu
+let foods = [
+    "Chicken",
+    "Fish",
+    "Shrimp",
+    "Beef"
+];
 
-<main>
+// Selected food
+let selectedFood = "";
 
-    <h2>Welcome to Our Restaurant</h2>
-    <p>Your allergy information has been received.</p>
+// Selected preparation
+let selectedPreparation = "";
 
-    <fieldset>
-        <legend>Your Allergy Information</legend>
+// Display allergy information and safe foods
+function showMenu() {
 
-        <h3 id="allergyResult"></h3>
+    document.getElementById("allergyResult").innerText =
+        "Your Allergy: " + allergy;
 
-        <p>Food containing your allergen will not be displayed.</p>
-    </fieldset>
+    let foodList = document.getElementById("foodList");
 
-    <fieldset id="menuPage">
-        <legend>Choose Your Food</legend>
+    foodList.innerHTML = "";
 
-        <h3>Available Safe Food</h3>
+    // Display only foods that are not allergens
+    for (let i = 0; i < foods.length; i++) {
 
-        <ul id="foodList"></ul>
+        if (foods[i] !== allergy) {
 
-        <p id="foodMessage">Please select your food.</p>
+            let item = document.createElement("li");
 
-        <button type="button" onclick="askHelp()">
-            Human Assistance
-        </button>
-    </fieldset>
+            let button = document.createElement("button");
 
-    <fieldset id="preparationPage" hidden>
-        <legend>Food Preparation</legend>
+            button.innerText = foods[i];
 
-        <h3 id="selectedFood"></h3>
+            button.onclick = function() {
+                selectFood(foods[i]);
+            };
 
-        <p>Choose your preparation method:</p>
+            item.appendChild(button);
 
-        <button type="button" onclick="choosePreparation('Steamed')">
-            Steamed
-        </button>
+            foodList.appendChild(item);
+        }
+    }
+}
 
-        <button type="button" onclick="choosePreparation('Grilled')">
-            Grilled
-        </button>
-    </fieldset>
+// Select food
+function selectFood(foodName) {
 
-    <fieldset id="finalPage" hidden>
-        <legend>Order Confirmation</legend>
+    selectedFood = foodName;
 
-        <h2>🎉 Amazing Choice!</h2>
+    document.getElementById("foodMessage").innerText =
+        "Selected Food: " + selectedFood +
+        ". Click Human Assistance for preparation options.";
 
-        <p>Your selected food:</p>
+}
 
-        <h3 id="finalFood"></h3>
+// Human assistance
+function askHelp() {
 
-        <p id="finalPreparation"></p>
+    if (selectedFood === "") {
 
-        <p>Thank you for choosing our restaurant!</p>
+        document.getElementById("foodMessage").innerText =
+            "Please select a food first.";
 
-        <button type="button" onclick="restart()">
-            Start Again
-        </button>
-    </fieldset>
+        return;
+    }
 
-</main>
+    document.getElementById("selectedFood").innerText =
+        selectedFood;
 
-<footer>
-    <p>Smart Food Allergy & Menu Recommendation System</p>
-    <p>School Project</p>
-</footer>
+    document.getElementById("menuPage").hidden = true;
 
-<script src="script.js"></script>
+    document.getElementById("preparationPage").hidden = false;
 
-</body>
-</html>
+}
+
+// Select steamed or grilled
+function choosePreparation(method) {
+
+    selectedPreparation = method;
+
+    document.getElementById("finalFood").innerText =
+        selectedFood;
+
+    document.getElementById("finalPreparation").innerText =
+        "Preparation: " + selectedPreparation;
+
+    document.getElementById("preparationPage").hidden = true;
+
+    document.getElementById("finalPage").hidden = false;
+
+}
+
+// Restart
+function restart() {
+
+    selectedFood = "";
+
+    selectedPreparation = "";
+
+    document.getElementById("finalPage").hidden = true;
+
+    document.getElementById("preparationPage").hidden = true;
+
+    document.getElementById("menuPage").hidden = false;
+
+    document.getElementById("foodMessage").innerText =
+        "Please select your food.";
+
+}
+
+// Run the menu when the page opens
+showMenu();
