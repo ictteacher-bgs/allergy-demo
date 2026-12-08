@@ -129,10 +129,6 @@ Steamed
 Grilled
 </button>
 
-<button onclick="healthyChoice('With Vegetables')">
-With Vegetables
-</button>
-
 </div>
 
 <!-- SCREEN 9 -->
@@ -320,7 +316,7 @@ function showResult(choice)
 
     document.getElementById("result").innerHTML =
     "You selected " +
-    choice +
+    choice +" " + healthyChoice+
     "Excellent healthy choice.";
 }
 
