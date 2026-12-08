@@ -16,115 +16,63 @@
 <main>
 
     <h2>Welcome to Our Restaurant</h2>
-    <p>Scan your NFC card to find safe food for you.</p>
+    <p>Your allergy information has been received.</p>
 
-    <form>
+    <fieldset>
+        <legend>Your Allergy Information</legend>
 
-        <fieldset id="scanPage">
-            <legend>Step 1: NFC Card Scanning</legend>
+        <h3 id="allergyResult"></h3>
 
-            <p>Place your NFC card near the scanner.</p>
+        <p>Food containing your allergen will not be displayed.</p>
+    </fieldset>
 
-            <button type="button" onclick="scanCard()">
-                Scan Demo NFC Card
-            </button>
+    <fieldset id="menuPage">
+        <legend>Choose Your Food</legend>
 
-            <p id="scanMessage">Waiting for card...</p>
-        </fieldset>
+        <h3>Available Safe Food</h3>
 
-        <fieldset id="allergyPage" hidden>
-            <legend>Step 2: Your Allergy Information</legend>
+        <ul id="foodList"></ul>
 
-            <h3>Your Allergies</h3>
-            <p id="allergyResult"></p>
+        <p id="foodMessage">Please select your food.</p>
 
-            <p>We will filter food containing these allergens.</p>
+        <button type="button" onclick="askHelp()">
+            Human Assistance
+        </button>
+    </fieldset>
 
-            <button type="button" onclick="showMenu()">
-                Continue
-            </button>
-        </fieldset>
+    <fieldset id="preparationPage" hidden>
+        <legend>Food Preparation</legend>
 
-        <fieldset id="menuPage" hidden>
-            <legend>Step 3: Choose Your Food</legend>
+        <h3 id="selectedFood"></h3>
 
-            <h3>Available Food</h3>
+        <p>Choose your preparation method:</p>
 
-            <p id="menuMessage"></p>
+        <button type="button" onclick="choosePreparation('Steamed')">
+            Steamed
+        </button>
 
-            <ul id="foodList">
-            </ul>
+        <button type="button" onclick="choosePreparation('Grilled')">
+            Grilled
+        </button>
+    </fieldset>
 
-            <h3>Fried Food Menu</h3>
+    <fieldset id="finalPage" hidden>
+        <legend>Order Confirmation</legend>
 
-            <p>Choose from our fried food options:</p>
+        <h2>🎉 Amazing Choice!</h2>
 
-            <button type="button" onclick="chooseFood('French Fries')">
-                🍟 French Fries
-            </button>
+        <p>Your selected food:</p>
 
-            <button type="button" onclick="chooseFood('Fried Chicken')">
-                🍗 Fried Chicken
-            </button>
+        <h3 id="finalFood"></h3>
 
-            <button type="button" onclick="chooseFood('Fried Fish')">
-                🐟 Fried Fish
-            </button>
+        <p id="finalPreparation"></p>
 
-            <button type="button" onclick="chooseFood('Vegetable Nuggets')">
-                🥕 Vegetable Nuggets
-            </button>
+        <p>Thank you for choosing our restaurant!</p>
 
-            <p id="foodMessage"></p>
-
-            <button type="button" onclick="askHelp()">
-                Need Human Assistance
-            </button>
-        </fieldset>
-
-        <fieldset id="preparationPage" hidden>
-            <legend>Step 4: Food Preparation</legend>
-
-            <h3 id="selectedFood"></h3>
-
-            <p>Choose your preferred preparation method:</p>
-
-            <button type="button" onclick="choosePreparation('Steamed')">
-                Steamed
-            </button>
-
-            <button type="button" onclick="choosePreparation('Grilled')">
-                Grilled
-            </button>
-
-            <button type="button" onclick="choosePreparation('With Vegetables')">
-                With Vegetables
-            </button>
-
-            <button type="button" onclick="choosePreparation('Fried')">
-                Fried
-            </button>
-        </fieldset>
-
-        <fieldset id="finalPage" hidden>
-            <legend>Step 5: Confirmation</legend>
-
-            <h2>🎉 Amazing Choice!</h2>
-
-            <p>Your selected food:</p>
-
-            <h3 id="finalFood"></h3>
-
-            <p id="finalPreparation"></p>
-
-            <p>Thank you for choosing our restaurant!</p>
-
-            <button type="button" onclick="restart()">
-                Start Again
-            </button>
-        </fieldset>
-
-    </form>
+        <button type="button" onclick="restart()">
+            Start Again
+        </button>
+    </fieldset>
 
 </main>
 
