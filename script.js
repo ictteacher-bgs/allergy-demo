@@ -1,146 +1,87 @@
 
-// Store the user's allergies
-let allergies = [];
+// Allergy stored in the NFC card
+// Change this value to test different cards
 
-// Store selected food
-let selectedFood = "";
+let allergy = "Chicken";
 
-// Store selected preparation
-let selectedPreparation = "";
-
-// Food menu and their allergens
+// Food menu
 let foods = [
-    {
-        name: "French Fries",
-        allergens: []
-    },
-    {
-        name: "Fried Chicken",
-        allergens: ["Dairy", "Gluten"]
-    },
-    {
-        name: "Fried Fish",
-        allergens: ["Fish", "Gluten"]
-    },
-    {
-        name: "Vegetable Nuggets",
-        allergens: ["Gluten", "Dairy"]
-    },
-    {
-        name: "Grilled Chicken",
-        allergens: []
-    },
-    {
-        name: "Steamed Vegetables",
-        allergens: []
-    },
-    {
-        name: "Vegetable Salad",
-        allergens: []
-    }
+    "Chicken",
+    "Fish",
+    "Shrimp",
+    "Beef"
 ];
 
-// Demo NFC card scanning
-function scanCard() {
+// Selected food
+let selectedFood = "";
 
-    // Demo card contains these allergies
-    allergies = ["Peanuts", "Dairy"];
+// Selected preparation
+let selectedPreparation = "";
 
-    document.getElementById("scanMessage").innerText =
-        "NFC Card Scanned Successfully!";
+// Display allergy information and safe foods
+function showMenu() {
 
     document.getElementById("allergyResult").innerText =
-        allergies.join(", ");
-
-    document.getElementById("scanPage").hidden = true;
-
-    document.getElementById("allergyPage").hidden = false;
-}
-
-// Display safe food options
-function showMenu() {
+        "Your Allergy: " + allergy;
 
     let foodList = document.getElementById("foodList");
 
     foodList.innerHTML = "";
 
-    let safeFoods = 0;
-
+    // Display only foods that are not allergens
     for (let i = 0; i < foods.length; i++) {
 
-        let safe = true;
-
-        for (let j = 0; j < allergies.length; j++) {
-
-            if (foods[i].allergens.includes(allergies[j])) {
-                safe = false;
-            }
-
-        }
-
-        if (safe) {
+        if (foods[i] !== allergy) {
 
             let item = document.createElement("li");
 
-            item.innerText = foods[i].name;
+            let button = document.createElement("button");
+
+            button.innerText = foods[i];
+
+            button.onclick = function() {
+                selectFood(foods[i]);
+            };
+
+            item.appendChild(button);
 
             foodList.appendChild(item);
-
-            safeFoods++;
         }
     }
-
-    document.getElementById("menuMessage").innerText =
-        safeFoods + " food options passed the allergy filter.";
-
-    document.getElementById("allergyPage").hidden = true;
-
-    document.getElementById("menuPage").hidden = false;
 }
 
-// Check food before selection
-function chooseFood(foodName) {
+// Select food
+function selectFood(foodName) {
 
-    let safe = false;
+    selectedFood = foodName;
 
-    for (let i = 0; i < foods.length; i++) {
+    document.getElementById("foodMessage").innerText =
+        "Selected Food: " + selectedFood +
+        ". Click Human Assistance for preparation options.";
 
-        if (foods[i].name === foodName) {
+}
 
-            safe = true;
+// Human assistance
+function askHelp() {
 
-            for (let j = 0; j < allergies.length; j++) {
-
-                if (foods[i].allergens.includes(allergies[j])) {
-                    safe = false;
-                }
-
-            }
-
-        }
-
-    }
-
-    if (safe) {
-
-        selectedFood = foodName;
-
-        document.getElementById("selectedFood").innerText =
-            selectedFood;
-
-        document.getElementById("menuPage").hidden = true;
-
-        document.getElementById("preparationPage").hidden = false;
-
-    } else {
+    if (selectedFood === "") {
 
         document.getElementById("foodMessage").innerText =
-            "Sorry! This food may contain an allergen. Please choose another food.";
+            "Please select a food first.";
 
+        return;
     }
+
+    document.getElementById("selectedFood").innerText =
+        selectedFood;
+
+    document.getElementById("menuPage").hidden = true;
+
+    document.getElementById("preparationPage").hidden = false;
+
 }
 
-// Choose food preparation
+// Select steamed or grilled
 function choosePreparation(method) {
 
     selectedPreparation = method;
@@ -154,31 +95,26 @@ function choosePreparation(method) {
     document.getElementById("preparationPage").hidden = true;
 
     document.getElementById("finalPage").hidden = false;
-}
-
-// Ask for human assistance
-function askHelp() {
-
-    alert("A restaurant staff member will assist you. Please wait.");
 
 }
 
-// Restart the system
+// Restart
 function restart() {
 
     selectedFood = "";
 
     selectedPreparation = "";
 
-    allergies = [];
-
     document.getElementById("finalPage").hidden = true;
 
-    document.getElementById("scanPage").hidden = false;
+    document.getElementById("preparationPage").hidden = true;
 
-    document.getElementById("scanMessage").innerText =
-        "Waiting for card...";
+    document.getElementById("menuPage").hidden = false;
 
-    document.getElementById("foodMessage").innerText = "";
+    document.getElementById("foodMessage").innerText =
+        "Please select your food.";
 
 }
+
+// Run the menu when the page opens
+showMenu();
