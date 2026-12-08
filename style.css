@@ -12,10 +12,6 @@ header {
     padding: 25px;
 }
 
-header h1 {
-    margin: 5px;
-}
-
 main {
     background-color: white;
     max-width: 650px;
@@ -38,12 +34,8 @@ legend {
     font-size: 18px;
 }
 
-h2 {
+h2, h3 {
     color: #d65d25;
-}
-
-h3 {
-    color: #555555;
 }
 
 button {
@@ -62,15 +54,16 @@ button:hover {
 }
 
 ul {
-    list-style-position: inside;
+    list-style: none;
     padding: 0;
 }
 
 li {
-    background-color: #fff0df;
-    padding: 12px;
-    margin: 8px;
-    border-radius: 8px;
+    margin: 10px;
+}
+
+li button {
+    width: 80%;
 }
 
 p {
