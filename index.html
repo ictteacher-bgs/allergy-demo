@@ -1,120 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
 
-// Allergy stored in the NFC card
-// Change this value to test different cards
+<title>Genetic Food Project</title>
 
-let allergy = "Chicken";
+<style>
 
-// Food menu
-let foods = [
-    "Chicken",
-    "Fish",
-    "Shrimp",
-    "Beef"
-];
+body
+{
+    font-family: Arial;
+    text-align: center;
+    background-color: lightblue;
+}
 
-// Selected food
-let selectedFood = "";
+.screen
+{
+    display: none;
+    margin-top: 80px;
+}
 
-// Selected preparation
-let selectedPreparation = "";
+button
+{
+    padding: 10px;
+    margin: 10px;
+}
 
-// Display allergy information and safe foods
-function showMenu() {
+</style>
 
-    document.getElementById("allergyResult").innerText =
-        "Your Allergy: " + allergy;
+</head>
 
-    let foodList = document.getElementById("foodList");
+<body>
 
-    foodList.innerHTML = "";
+<!-- SCREEN 1 -->
 
-    // Display only foods that are not allergens
-    for (let i = 0; i < foods.length; i++) {
+<div id="screen1" class="screen" style="display:block">
 
-        if (foods[i] !== allergy) {
+<h1>Scan NFC Card</h1>
 
-            let item = document.createElement("li");
+<p>Select a card</p>
 
-            let button = document.createElement("button");
+<button onclick="scanCard('A')">Card A</button>
+<button onclick="scanCard('B')">Card B</button>
+<button onclick="scanCard('C')">Card C</button>
 
-            button.innerText = foods[i];
+</div>
 
-            button.onclick = function() {
-                selectFood(foods[i]);
-            };
+<!-- SCREEN 2 -->
 
-            item.appendChild(button);
+<div id="screen2" class="screen">
 
-            foodList.appendChild(item);
+<h1>Analysing Genetic Information...</h1>
+
+<p>Please wait</p>
+
+</div>
+
+<!-- SCREEN 3 -->
+
+<div id="screen3" class="screen">
+
+<h1>Genetic Information</h1>
+
+<p id="geneInfo"></p>
+
+<button onclick="generateMenu()">
+Continue
+</button>
+
+</div>
+
+<!-- SCREEN 4 -->
+
+<div id="screen4" class="screen">
+
+<h1>Creating Personalised Menu...</h1>
+
+<p>Removing allergy food items</p>
+
+</div>
+
+<!-- SCREEN 5 -->
+
+<div id="screen5" class="screen">
+
+<h1>Safe Menu</h1>
+
+<div id="menuArea"></div>
+
+</div>
+
+<!-- SCREEN 6 -->
+
+<div id="screen6" class="screen">
+
+<h1>Preparing Food...</h1>
+
+<p>Please wait</p>
+
+</div>
+
+<!-- SCREEN 7 -->
+
+<div id="screen7" class="screen">
+
+<h1 id="friedFood"></h1>
+
+<button onclick="humanLeading()">
+Human Leading
+</button>
+
+<button onclick="confirmFood()">
+OK Confirm
+</button>
+
+</div>
+
+<!-- SCREEN 8 -->
+
+<div id="screen8" class="screen">
+
+<h1>Choose a Better Option</h1>
+
+<button onclick="healthyChoice('Steamed')">
+Steamed
+</button>
+
+<button onclick="healthyChoice('Grilled')">
+Grilled
+</button>
+
+<button onclick="healthyChoice('With Vegetables')">
+With Vegetables
+</button>
+
+</div>
+
+<!-- SCREEN 9 -->
+
+<div id="screen9" class="screen">
+
+<h1>Preparing Healthy Meal...</h1>
+
+<p>Please wait</p>
+
+</div>
+
+<!-- SCREEN 10 -->
+
+<div id="screen10" class="screen">
+
+<h1>Amazing Choice</h1>
+
+<p id="result"></p>
+
+</div>
+
+<!-- SCREEN 11 -->
+
+<div id="screen11" class="screen">
+
+<h1>Order Confirmed</h1>
+
+<p id="confirmText"></p>
+
+</div>
+
+<script>
+
+var allergy;
+var gene;
+var selectedFood;
+
+function hideAll()
+{
+    var screens =
+    document.getElementsByClassName("screen");
+
+    for(var i=0;i<screens.length;i++)
+    {
+        screens[i].style.display = "none";
+    }
+}
+
+function scanCard(card)
+{
+    if(card=="A")
+    {
+        allergy = "Fish";
+        gene = "Gene A12";
+    }
+
+    if(card=="B")
+    {
+        allergy = "Shrimp";
+        gene = "Gene B45";
+    }
+
+    if(card=="C")
+    {
+        allergy = "Broccoli";
+        gene = "Gene C67";
+    }
+
+    hideAll();
+
+    document.getElementById("screen2").style.display="block";
+
+    setTimeout(showProfile,3000);
+}
+
+function showProfile()
+{
+    hideAll();
+
+    document.getElementById("screen3").style.display="block";
+
+    document.getElementById("geneInfo").innerHTML =
+    "Genetic Marker: " + gene +
+    "<br><br>" +
+    "Allergy Detected: " + allergy;
+}
+
+function generateMenu()
+{
+    hideAll();
+
+    document.getElementById("screen4").style.display="block";
+
+    setTimeout(showMenu,3000);
+}
+
+function showMenu()
+{
+    hideAll();
+
+    document.getElementById("screen5").style.display="block";
+
+    var foods =
+    [
+        "Chicken",
+        "Fish",
+        "Broccoli",
+        "Shrimp"
+    ];
+
+    var text = "";
+
+    for(var i=0;i<foods.length;i++)
+    {
+        if(foods[i] != allergy)
+        {
+            text +=
+            "<button onclick=\"pickFood('" +
+            foods[i] +
+            "')\">" +
+            foods[i] +
+            "</button><br><br>";
         }
     }
+
+    document.getElementById("menuArea").innerHTML = text;
 }
 
-// Select food
-function selectFood(foodName) {
+function pickFood(food)
+{
+    selectedFood = food;
 
-    selectedFood = foodName;
+    hideAll();
 
-    document.getElementById("foodMessage").innerText =
-        "Selected Food: " + selectedFood +
-        ". Click Human Assistance for preparation options.";
+    document.getElementById("screen6").style.display="block";
 
+    setTimeout(showFood,3000);
 }
 
-// Human assistance
-function askHelp() {
+function showFood()
+{
+    hideAll();
 
-    if (selectedFood === "") {
+    document.getElementById("screen7").style.display="block";
 
-        document.getElementById("foodMessage").innerText =
-            "Please select a food first.";
-
-        return;
-    }
-
-    document.getElementById("selectedFood").innerText =
-        selectedFood;
-
-    document.getElementById("menuPage").hidden = true;
-
-    document.getElementById("preparationPage").hidden = false;
-
+    document.getElementById("friedFood").innerHTML =
+    "Fried " + selectedFood;
 }
 
-// Select steamed or grilled
-function choosePreparation(method) {
+function confirmFood()
+{
+    hideAll();
 
-    selectedPreparation = method;
+    document.getElementById("screen11").style.display="block";
 
-    document.getElementById("finalFood").innerText =
-        selectedFood;
-
-    document.getElementById("finalPreparation").innerText =
-        "Preparation: " + selectedPreparation;
-
-    document.getElementById("preparationPage").hidden = true;
-
-    document.getElementById("finalPage").hidden = false;
-
+    document.getElementById("confirmText").innerHTML =
+    "You selected Fried " + selectedFood;
 }
 
-// Restart
-function restart() {
+function humanLeading()
+{
+    hideAll();
 
-    selectedFood = "";
-
-    selectedPreparation = "";
-
-    document.getElementById("finalPage").hidden = true;
-
-    document.getElementById("preparationPage").hidden = true;
-
-    document.getElementById("menuPage").hidden = false;
-
-    document.getElementById("foodMessage").innerText =
-        "Please select your food.";
-
+    document.getElementById("screen8").style.display="block";
 }
 
-// Run the menu when the page opens
-showMenu();
+function healthyChoice(choice)
+{
+    hideAll();
+
+    document.getElementById("screen9").style.display="block";
+
+    setTimeout(function()
+    {
+        showResult(choice);
+    },3000);
+}
+
+function showResult(choice)
+{
+    hideAll();
+
+    document.getElementById("screen10").style.display="block";
+
+    document.getElementById("result").innerHTML =
+    "You selected " +
+    choice +
+    " " +
+    selectedFood +
+    ". Excellent healthy choice.";
+}
+
+</script>
+
+</body>
