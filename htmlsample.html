@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Food Allergy System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>🍽️ Smart Food Assistant</h1>
+    <p>Safe Food Choices Made Easy!</p>
+</header>
+
+<main>
+
+    <h2>Welcome to Our Restaurant</h2>
+    <p>Scan your NFC card to find safe food for you.</p>
+
+    <form>
+
+        <fieldset id="scanPage">
+            <legend>Step 1: NFC Card Scanning</legend>
+
+            <p>Place your NFC card near the scanner.</p>
+
+            <button type="button" onclick="scanCard()">
+                Scan Demo NFC Card
+            </button>
+
+            <p id="scanMessage">Waiting for card...</p>
+        </fieldset>
+
+        <fieldset id="allergyPage" hidden>
+            <legend>Step 2: Your Allergy Information</legend>
+
+            <h3>Your Allergies</h3>
+            <p id="allergyResult"></p>
+
+            <p>We will filter food containing these allergens.</p>
+
+            <button type="button" onclick="showMenu()">
+                Continue
+            </button>
+        </fieldset>
+
+        <fieldset id="menuPage" hidden>
+            <legend>Step 3: Choose Your Food</legend>
+
+            <h3>Available Food</h3>
+
+            <p id="menuMessage"></p>
+
+            <ul id="foodList">
+            </ul>
+
+            <h3>Fried Food Menu</h3>
+
+            <p>Choose from our fried food options:</p>
+
+            <button type="button" onclick="chooseFood('French Fries')">
+                🍟 French Fries
+            </button>
+
+            <button type="button" onclick="chooseFood('Fried Chicken')">
+                🍗 Fried Chicken
+            </button>
+
+            <button type="button" onclick="chooseFood('Fried Fish')">
+                🐟 Fried Fish
+            </button>
+
+            <button type="button" onclick="chooseFood('Vegetable Nuggets')">
+                🥕 Vegetable Nuggets
+            </button>
+
+            <p id="foodMessage"></p>
+
+            <button type="button" onclick="askHelp()">
+                Need Human Assistance
+            </button>
+        </fieldset>
+
+        <fieldset id="preparationPage" hidden>
+            <legend>Step 4: Food Preparation</legend>
+
+            <h3 id="selectedFood"></h3>
+
+            <p>Choose your preferred preparation method:</p>
+
+            <button type="button" onclick="choosePreparation('Steamed')">
+                Steamed
+            </button>
+
+            <button type="button" onclick="choosePreparation('Grilled')">
+                Grilled
+            </button>
+
+            <button type="button" onclick="choosePreparation('With Vegetables')">
+                With Vegetables
+            </button>
+
+            <button type="button" onclick="choosePreparation('Fried')">
+                Fried
+            </button>
+        </fieldset>
+
+        <fieldset id="finalPage" hidden>
+            <legend>Step 5: Confirmation</legend>
+
+            <h2>🎉 Amazing Choice!</h2>
+
+            <p>Your selected food:</p>
+
+            <h3 id="finalFood"></h3>
+
+            <p id="finalPreparation"></p>
+
+            <p>Thank you for choosing our restaurant!</p>
+
+            <button type="button" onclick="restart()">
+                Start Again
+            </button>
+        </fieldset>
+
+    </form>
+
+</main>
+
+<footer>
+    <p>Smart Food Allergy & Menu Recommendation System</p>
+    <p>School Project</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
