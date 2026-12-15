@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GENOME 360 — QR Nutrition Scanner</title>
+  <!-- Full HTML5-QRCode Library URL -->
   <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -26,11 +27,10 @@
     .badge { display: inline-block; background: #0284c7; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-bottom: 6px; }
     .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; margin-top: 8px; }
 
-    /* Food & Swap Images */
     .food-img { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; margin-right: 12px; background: #0f172a; flex-shrink: 0; }
     .swap-img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: #0f172a; }
 
-    button.action { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 8px; transition: 0.2s; }
+    button.action, label.action { display: block; width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 8px; text-align: center; transition: 0.2s; }
     .btn-primary { background: #38bdf8; color: #090d16; }
     .btn-primary:hover { background: #7dd3fc; }
     .btn-option { background: #1e293b; color: #f8fafc; border: 1px solid #334155; text-align: left; display: flex; align-items: center; justify-content: space-between; }
@@ -38,7 +38,8 @@
     .opt-left { display: flex; align-items: center; }
     .btn-ghost { background: transparent; border: 1px solid #334155; color: #cbd5e1; }
 
-    .status { text-align: center; font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px; }
+    .status { text-align: center; font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px; line-height: 1.4; }
+    .error-msg { color: #f87171; }
     .disclaimer { font-size: 0.72rem; color: #64748b; text-align: center; margin-top: 18px; line-height: 1.4; }
   </style>
 </head>
@@ -46,7 +47,6 @@
 
 <div class="app">
   <div class="header">
-    <!-- Upload 'logo.png' to GitHub to display your app logo -->
     <img src="logo.png" alt="GENOME 360 Logo" class="logo" onerror="this.style.display='none'" />
     <h1>🧬 GENOME 360</h1>
     <p>Scan QR Code • Genetic Insights • Healthier Swaps</p>
@@ -55,8 +55,13 @@
   <!-- SCREEN 1: CAMERA SCANNER -->
   <div id="screen-scan" class="screen active">
     <div id="reader"></div>
-    <div class="status" id="cam-status">Point your camera at a QR code to scan</div>
+    <div class="status" id="cam-status">Tap the button below to turn on your camera</div>
     <button class="action btn-primary" id="start-btn" onclick="startScanner()">📷 Start Camera Scanner</button>
+    <button class="action btn-ghost" id="stop-btn" onclick="stopScanner()" style="display:none;">⏹️ Stop Camera</button>
+
+    <!-- Backup: Upload/Take Photo of QR Code -->
+    <label class="action btn-ghost" for="qr-file-input">🖼️ Or Upload / Take Photo of QR</label>
+    <input type="file" id="qr-file-input" accept="image/*" capture="environment" style="display:none;" onchange="scanFromFile(event)" />
   </div>
 
   <!-- SCREEN 2: GENETIC PROFILE & OPTIONS -->
@@ -182,15 +187,15 @@
           issue: "Fast-digesting starches trigger rapid insulin spikes.",
           swaps: [
             { title: "Sprouted Whole-Grain Toast with Avocado", image: "avocado-toast.jpg", benefit: "High fiber and healthy fats slow glucose absorption." },
-            { title: "Chia Seed Berry Pudding", image: "chia-pudding.jpg", benefit: "Omega-3s and soluble fiber keep blood sugar steady." }
-          ]
-        },
-        {
-          name: "Sugary Cola Soda",
-          image: "soda.jpg",
-          issue: "Liquid sugar absorbs instantly with zero fiber.",
-          swaps: [
-            { title: "Sparkling Water with Fresh Lime", image: "lime-water.jpg", benefit: "Zero sugar and zero glycemic impact." },
+{ title: "Chia Seed Berry Pudding", image: "chia-pudding.jpg", benefit: "Omega-3s and soluble fiber keep blood sugar steady." }
+]
+},
+{
+name: "Sugary Cola Soda",
+image: "soda.jpg",
+issue: "Liquid sugar absorbs instantly with zero fiber.",
+swaps: [
+{ title: "Sparkling Water with Fresh Lime", image: "lime-water.jpg", benefit: "Zero sugar and zero glycemic impact." },
 { title: "Unsweetened Cinnamon Iced Rooibos", image: "rooibos-tea.jpg", benefit: "Cinnamon naturally supports healthy insulin response." }
 ]
 }
@@ -313,23 +318,11 @@ swaps: [
 };
 let html5QrCode = null;
 let activeProfile = null;
-window.addEventListener("load", () => {
-startScanner();
-});
 function showScreen(id) {
 document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
 document.getElementById(id).classList.add("active");
 }
-function startScanner() {
-const startBtn = document.getElementById("start-btn");
-const status = document.getElementById("cam-status");
-startBtn.style.display = "none";
-status.textContent = "Starting camera...";
-html5QrCode = new Html5Qrcode("reader");
-html5QrCode.start(
-{ facingMode: "environment" },
-{ fps: 10, qrbox: { width: 230, height: 230 } },
-(decodedText) => {
+function handleDecodedText(decodedText) {
 const clean = decodedText.trim().toUpperCase();
 const match = clean.match(/GENOME\d+/);
 const code = match ? match[0] : clean;
@@ -337,19 +330,69 @@ if (GENOME_DB[code]) {
 stopScanner();
 openProfile(code);
 } else {
-status.textContent = Scanned "${decodedText}" — Not a valid GENOME code.;
+const status = document.getElementById("cam-status");
+status.classList.add("error-msg");
+status.textContent = Scanned "${decodedText}" — Not a valid GENOME001–GENOME010 code.;
 }
 }
-).then(() => {
+async function startScanner() {
+const startBtn = document.getElementById("start-btn");
+const stopBtn = document.getElementById("stop-btn");
+const status = document.getElementById("cam-status");
+if (typeof Html5Qrcode === "undefined") {
+status.classList.add("error-msg");
+status.textContent = "Scanner library failed to load. Check your internet connection and refresh.";
+return;
+}
+status.classList.remove("error-msg");
+status.textContent = "Requesting camera permission...";
+startBtn.style.display = "none";
+try {
+if (!html5QrCode) {
+html5QrCode = new Html5Qrcode("reader");
+}
+await html5QrCode.start(
+{ facingMode: "environment" },
+{ fps: 10, qrbox: { width: 220, height: 220 } },
+(decodedText) => handleDecodedText(decodedText),
+() => {}
+);
+stopBtn.style.display = "block";
 status.textContent = "Point your camera at a QR code to scan";
-}).catch(() => {
-status.textContent = "Tap below to allow camera access (requires HTTPS on GitHub Pages).";
+} catch (err) {
 startBtn.style.display = "block";
-});
+stopBtn.style.display = "none";
+status.classList.add("error-msg");
+status.textContent = "Camera blocked or unavailable. Make sure you open this site over HTTPS (GitHub Pages) and allow camera access in browser settings, or use the photo button below.";
 }
-function stopScanner() {
+}
+async function stopScanner() {
+const startBtn = document.getElementById("start-btn");
+const stopBtn = document.getElementById("stop-btn");
+startBtn.style.display = "block";
+stopBtn.style.display = "none";
 if (html5QrCode && html5QrCode.isScanning) {
-html5QrCode.stop().catch(() => {});
+try {
+await html5QrCode.stop();
+} catch (e) {}
+}
+}
+async function scanFromFile(event) {
+const file = event.target.files[0];
+if (!file) return;
+const status = document.getElementById("cam-status");
+status.classList.remove("error-msg");
+status.textContent = "Reading QR code from image...";
+try {
+await stopScanner();
+if (!html5QrCode) {
+html5QrCode = new Html5Qrcode("reader");
+}
+const decodedText = await html5QrCode.scanFile(file, true);
+handleDecodedText(decodedText);
+} catch (err) {
+status.classList.add("error-msg");
+status.textContent = "Could not detect a QR code in that image. Try a clearer photo.";
 }
 }
 function openProfile(code) {
@@ -393,5 +436,7 @@ showScreen("screen-profile");
 }
 function resetToScan() {
 showScreen("screen-scan");
-startScanner();
+document.getElementById("cam-status").textContent = "Tap the button below to turn on your camera";
 }
+
+
