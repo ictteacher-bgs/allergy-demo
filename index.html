@@ -132,251 +132,6 @@ const FOOD_MODELS = [
   { id: "grains", num: 6, name: "Whole grains", category: "Fiber", icon: "🌾", benefit: "Slow-digesting dietary fiber for steady energy." }
 ];
 
-  let videoStream = null;
-let scanLoop = null;
-let currentCardCode = "GENOME001";
-let currentCard = GENETIC_CARDS.GENOME001;
-let carouselIndex = 0;
-
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  const target = document.getElementById(id);
-  if (target) target.classList.add("active");
-}
-
-function renderTenQrCards() {
-  const grid = document.getElementById("qr-cards-grid");
-  if (!grid) return;
-  grid.innerHTML = "";
-  Object.keys(GENETIC_CARDS).forEach(code => {
-    const info = GENETIC_CARDS[code];
-    const qrUrl = `https://qrserver.com{encodeURIComponent(code)}`;
-    const div = document.createElement("div");
-    div.className = "qr-card-item";
-    div.title = "Tap to simulate scanning " + code;
-    div.innerHTML = `
-      <img src="${qrUrl}" alt="${code} QR" />
-      <div class="qr-card-code">${code}</div>
-      <div class="qr-card-marker">${info.marker}</div>
-    `;
-    div.onclick = () => {
-      stopScanner();
-      loadChallenge(code);
-    };
-    grid.appendChild(div);
-  });
-}
-
-async function startScanner() {
-  const status = document.getElementById("cam-status");
-  const btn = document.getElementById("start-btn");
-  const reader = document.getElementById("reader");
-
-  btn.style.display = "none";
-  status.textContent = "Requesting camera access...";
-
-  try {
-    videoStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
-      audio: false
-    });
-
-    reader.innerHTML = '<video id="cam-video" autoplay playsinline muted style="width:100%; display:block;"></video><canvas id="qr-canvas" style="display:none;"></canvas>';
-    const video = document.getElementById("cam-video");
-    const canvas = document.getElementById("qr-canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-
-    video.srcObject = videoStream;
-    await video.play();
-
-    status.textContent = "Hold genetic identity QR card 20–30 cm from camera...";
-
-    scanLoop = setInterval(() => {
-      if (typeof jsQR === "undefined") {
-        status.textContent = "Error: jsQR.js not loaded. Check exact filename 'jsQR.js'.";
-        return;
-      }
-      if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "attemptBoth" });
-
-        if (qr && qr.data) {
-          const raw = qr.data.toUpperCase().trim();
-          const found = Object.keys(GENETIC_CARDS).find(c => raw.includes(c));
-          if (found) {
-            stopScanner();
-            status.textContent = "✅ Scanned " + found + "! Loading challenge...";
-            loadChallenge(found);
-          } else {
-            status.textContent = "Scanned: '" + qr.data + "' (Use GENOME001–GENOME010)";
-          }
-        }
-      }
-    }, 250);
-  } catch (err) {
-    btn.style.display = "block";
-    status.textContent = "Camera error: " + err.name + " - " + err.message;
-  }
-}
-
-function stopScanner() {
-  if (scanLoop) {
-    clearInterval(scanLoop);
-    scanLoop = null;
-  }
-  if (videoStream) {
-    videoStream.getTracks().forEach(t => t.stop());
-    videoStream = null;
-  }
-}
-
-function loadChallenge(code) {
-  currentCardCode = code;
-  currentCard = GENETIC_CARDS[code];
-  if (!currentCard) return;
-
-  document.getElementById("c-card-id").textContent = "IDENTITY CARD: " + code;
-  document.getElementById("c-trait").textContent = currentCard.trait;
-  document.getElementById("c-desc").textContent = currentCard.desc;
-  document.getElementById("c-marker").textContent = "Genetic Marker: " + currentCard.marker;
-
-  const grid = document.getElementById("food-models-grid");
-  grid.innerHTML = "";
-  FOOD_MODELS.forEach(food => {
-    const btn = document.createElement("button");
-    btn.className = "food-model-btn";
-    btn.innerHTML = `
-      <span class="model-num">${food.num}</span>
-      <span class="model-icon">${food.icon}</span>
-      <span class="model-name">${food.name}</span>
-      <span class="model-cat">${food.category}</span>
-    `;
-    btn.onclick = () => analyzeFoodChoice(food);
-    grid.appendChild(btn);
-  });
-
-  showScreen("screen-challenge");
-}
-
-function analyzeFoodChoice(food) {
-  document.getElementById("analyzing-icon").textContent = food.icon;
-  document.getElementById("analyzing-label").textContent = "Rotating " + food.name + " (" + food.category + ") into chamber...";
-  showScreen("screen-analyze");
-
-  setTimeout(() => {
-    revealEvaluation(food);
-  }, 3000);
-}
-
-function revealEvaluation(selectedFood) {
-  const isUnsuitable = currentCard.unsuitable.includes(selectedFood.id);
-  const chamber = document.getElementById("reveal-chamber");
-  const statusEl = document.getElementById("reveal-status");
-  const reasonEl = document.getElementById("reveal-reason");
-  const iconEl = document.getElementById("reveal-icon");
-
-  chamber.classList.remove("green-glow", "amber-glow");
-
-  if (isUnsuitable) {
-    chamber.classList.add("amber-glow");
-    iconEl.textContent = "🟠 " + selectedFood.icon;
-    statusEl.style.color = "#fbbf24";
-    statusEl.textContent = "Less Suitable Choice: " + selectedFood.name;
-  } else {
-    chamber.classList.add("green-glow");
-    iconEl.textContent = "🟢 " + selectedFood.icon;
-    statusEl.style.color = "#34d399";
-    statusEl.textContent = "Suitable Choice: " + selectedFood.name;
-  }
-
-  reasonEl.textContent = currentCard.reasons[selectedFood.id];
-  document.getElementById("override-banner").classList.remove("visible");
-
-  const recIndex = FOOD_MODELS.findIndex(f => f.id === currentCard.recommendedId);
-  carouselIndex = recIndex >= 0 ? recIndex : 0;
-
-  renderDecisionCarousel();
-  showScreen("screen-reveal");
-
-  setTimeout(() => {
-    const activeCard = document.getElementById("dec-card-" + carouselIndex);
-    if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }, 150);
-}
-
-function renderDecisionCarousel() {
-  const track = document.getElementById("decision-carousel");
-  track.innerHTML = "";
-
-  FOOD_MODELS.forEach((food, idx) => {
-    const isSuitable = !currentCard.unsuitable.includes(food.id);
-    const dot = isSuitable ? "🟢" : "🟠";
-
-    const div = document.createElement("div");
-    div.className = "carousel-card" + (idx === carouselIndex ? " lit" : "");
-    div.id = "dec-card-" + idx;
-
-    div.innerHTML = `
-      <div style="font-size:2.4rem; margin-bottom:6px;">${food.icon}</div>
-      <div style="font-size:0.76rem; color:#38bdf8; font-weight:700;">${dot} ${food.category}</div>
-      <strong style="color:#f8fafc; font-size:1.08rem; display:block; margin:4px 0;">${food.name}</strong>
-      <p style="margin:0 0 10px; font-size:0.84rem; color:#cbd5e1; line-height:1.35;">${food.benefit}</p>
-      <div style="background:#334155; color:#f8fafc; padding:6px 10px; border-radius:8px; font-size:0.82rem; font-weight:700;">
-        Confirm ${food.name} →
-      </div>
-    `;
-
-    div.onclick = () => confirmFinalDecision(food, false);
-    track.appendChild(div);
-  });
-}
-
-function triggerHumanOverride() {
-  carouselIndex = (carouselIndex + 1) % FOOD_MODELS.length;
-
-  document.querySelectorAll(".carousel-card").forEach((card, idx) => {
-    card.classList.toggle("lit", idx === carouselIndex);
-  });
-
-  const activeCard = document.getElementById("dec-card-" + carouselIndex);
-  if (activeCard) {
-    activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }
-
-  const banner = document.getElementById("override-banner");
-  document.getElementById("override-question").textContent = "Would you like an alternative?";
-  document.getElementById("override-affirmation").textContent = "Your choice matters! AI provides guidance, but humans make the final decision.";
-  banner.classList.add("visible");
-}
-
-function confirmFinalDecision(food, wasOverridden) {
-  document.getElementById("done-icon").textContent = food.icon;
-  document.getElementById("done-headline").textContent = wasOverridden ? "Human Decision Confirmed!" : "Selection Confirmed!";
-  document.getElementById("done-food").textContent = food.name + " (" + food.category + ")";
-  showScreen("screen-done");
-}
-
-function backToChallenge() { showScreen("screen-challenge"); }
-
-function resetToScanner() {
-  showScreen("screen-scan");
-  document.getElementById("start-btn").style.display = "block";
-}
-
-window.addEventListener("load", () => {
-  renderTenQrCards();
-  const url = decodeURIComponent(window.location.href).toUpperCase();
-  const found = Object.keys(GENETIC_CARDS).find(code => url.includes(code));
-  if (found) loadChallenge(found);
-});
-</script>
-</body>
-</html>
-
-
 const GENETIC_CARDS = {
   GENOME001: {
     marker: "MCM6 / LCT",
@@ -529,3 +284,273 @@ const GENETIC_CARDS = {
     }
   }
 };
+let videoStream = null;
+let scanLoop = null;
+let currentCardCode = "GENOME001";
+let currentCard = GENETIC_CARDS.GENOME001;
+let carouselIndex = 0;
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  const target = document.getElementById(id);
+  if (target) target.classList.add("active");
+}
+
+function renderTenQrCards() {
+  const grid = document.getElementById("qr-cards-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  Object.keys(GENETIC_CARDS).forEach(code => {
+    const info = GENETIC_CARDS[code];
+    const qrUrl = `https://qrserver.com{encodeURIComponent(code)}`;
+    const div = document.createElement("div");
+    div.className = "qr-card-item";
+    div.title = "Tap to simulate scanning " + code;
+    div.innerHTML = `
+      <img src="${qrUrl}" alt="${code} QR" onerror="this.style.display='none'" />
+      <div class="qr-card-code">🪪 ${code}</div>
+      <div class="qr-card-marker">${info.marker}</div>
+    `;
+    div.onclick = () => {
+      stopScanner();
+      loadChallenge(code);
+    };
+    grid.appendChild(div);
+  });
+}
+
+function handleScannedText(rawText, statusEl) {
+  const clean = rawText.toUpperCase().trim();
+  const found = Object.keys(GENETIC_CARDS).find(c => clean.includes(c));
+  if (found) {
+    stopScanner();
+    statusEl.textContent = "✅ Scanned " + found + "!";
+    loadChallenge(found);
+    return true;
+  }
+  statusEl.textContent = "Detected QR: '" + rawText + "' (Needs GENOME001–GENOME010)";
+  return false;
+}
+
+async function startScanner() {
+  const status = document.getElementById("cam-status");
+  const btn = document.getElementById("start-btn");
+  const reader = document.getElementById("reader");
+
+  btn.style.display = "none";
+  status.textContent = "Requesting camera access...";
+
+  try {
+    videoStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+
+    reader.innerHTML = '<video id="cam-video" autoplay playsinline muted style="width:100%; display:block;"></video><canvas id="qr-canvas" style="display:none;"></canvas>';
+    const video = document.getElementById("cam-video");
+    const canvas = document.getElementById("qr-canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+    video.srcObject = videoStream;
+    await video.play();
+
+    // Optional native BarcodeDetector fallback if jsQR.js is missing
+    let nativeDetector = null;
+    if ("BarcodeDetector" in window) {
+      try {
+        nativeDetector = new BarcodeDetector({ formats: ["qr_code"] });
+      } catch (e) {}
+    }
+
+    status.textContent = "Hold genetic identity QR card 20–30 cm from camera...";
+
+    scanLoop = setInterval(async () => {
+      if (video.readyState !== video.HAVE_ENOUGH_DATA || video.videoWidth === 0) return;
+
+      // 1. Try jsQR if loaded
+      if (typeof jsQR !== "undefined") {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "attemptBoth" });
+        if (qr && qr.data) {
+          handleScannedText(qr.data, status);
+          return;
+        }
+      }
+
+      // 2. Fallback to browser native BarcodeDetector
+      if (nativeDetector) {
+        try {
+          const codes = await nativeDetector.detect(video);
+          if (codes.length > 0 && codes[0].rawValue) {
+            handleScannedText(codes[0].rawValue, status);
+          }
+        } catch (e) {}
+      } else if (typeof jsQR === "undefined") {
+        status.textContent = "Error: jsQR.js not loaded. Tap any card below to test directly.";
+      }
+    }, 250);
+  } catch (err) {
+    btn.style.display = "block";
+    status.textContent = "Camera unavailable (" + err.name + "). Tap any QR card below to simulate scan.";
+  }
+}
+
+function stopScanner() {
+  if (scanLoop) {
+    clearInterval(scanLoop);
+    scanLoop = null;
+  }
+  if (videoStream) {
+    videoStream.getTracks().forEach(t => t.stop());
+    videoStream = null;
+  }
+}
+
+function loadChallenge(code) {
+  currentCardCode = code;
+  currentCard = GENETIC_CARDS[code];
+  if (!currentCard) return;
+
+  document.getElementById("c-card-id").textContent = "IDENTITY CARD: " + code;
+  document.getElementById("c-trait").textContent = currentCard.trait;
+  document.getElementById("c-desc").textContent = currentCard.desc;
+  document.getElementById("c-marker").textContent = "Genetic Marker: " + currentCard.marker;
+
+  const grid = document.getElementById("food-models-grid");
+  grid.innerHTML = "";
+  FOOD_MODELS.forEach(food => {
+    const btn = document.createElement("button");
+    btn.className = "food-model-btn";
+    btn.innerHTML = `
+      <span class="model-num">${food.num}</span>
+      <span class="model-icon">${food.icon}</span>
+      <span class="model-name">${food.name}</span>
+      <span class="model-cat">${food.category}</span>
+    `;
+    btn.onclick = () => analyzeFoodChoice(food);
+    grid.appendChild(btn);
+  });
+
+  showScreen("screen-challenge");
+}
+
+function analyzeFoodChoice(food) {
+  document.getElementById("analyzing-icon").textContent = food.icon;
+  document.getElementById("analyzing-label").textContent = "Rotating " + food.name + " (" + food.category + ") into chamber...";
+  showScreen("screen-analyze");
+
+  setTimeout(() => {
+    revealEvaluation(food);
+  }, 3000);
+}
+
+function revealEvaluation(selectedFood) {
+  const isUnsuitable = currentCard.unsuitable.includes(selectedFood.id);
+  const chamber = document.getElementById("reveal-chamber");
+  const statusEl = document.getElementById("reveal-status");
+  const reasonEl = document.getElementById("reveal-reason");
+  const iconEl = document.getElementById("reveal-icon");
+
+  chamber.classList.remove("green-glow", "amber-glow");
+
+  if (isUnsuitable) {
+    chamber.classList.add("amber-glow");
+    iconEl.textContent = "🟠 " + selectedFood.icon;
+    statusEl.style.color = "#fbbf24";
+    statusEl.textContent = "Less Suitable Choice: " + selectedFood.name;
+  } else {
+    chamber.classList.add("green-glow");
+    iconEl.textContent = "🟢 " + selectedFood.icon;
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = "Suitable Choice: " + selectedFood.name;
+  }
+
+  reasonEl.textContent = currentCard.reasons[selectedFood.id];
+  document.getElementById("override-banner").classList.remove("visible");
+
+  const recIndex = FOOD_MODELS.findIndex(f => f.id === currentCard.recommendedId);
+  carouselIndex = recIndex >= 0 ? recIndex : 0;
+
+  renderDecisionCarousel();
+  showScreen("screen-reveal");
+
+  setTimeout(() => {
+    const activeCard = document.getElementById("dec-card-" + carouselIndex);
+    if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, 150);
+}
+
+function renderDecisionCarousel() {
+  const track = document.getElementById("decision-carousel");
+  track.innerHTML = "";
+
+  FOOD_MODELS.forEach((food, idx) => {
+    const isSuitable = !currentCard.unsuitable.includes(food.id);
+    const dot = isSuitable ? "🟢" : "🟠";
+
+    const div = document.createElement("div");
+    div.className = "carousel-card" + (idx === carouselIndex ? " lit" : "");
+    div.id = "dec-card-" + idx;
+
+    div.innerHTML = `
+      <div style="font-size:2.4rem; margin-bottom:6px;">${food.icon}</div>
+      <div style="font-size:0.76rem; color:#38bdf8; font-weight:700;">${dot} ${food.category}</div>
+      <strong style="color:#f8fafc; font-size:1.08rem; display:block; margin:4px 0;">${food.name}</strong>
+      <p style="margin:0 0 10px; font-size:0.84rem; color:#cbd5e1; line-height:1.35;">${food.benefit}</p>
+      <div style="background:#334155; color:#f8fafc; padding:6px 10px; border-radius:8px; font-size:0.82rem; font-weight:700;">
+        Confirm ${food.name} →
+      </div>
+    `;
+
+    div.onclick = () => confirmFinalDecision(food, false);
+    track.appendChild(div);
+  });
+}
+
+function triggerHumanOverride() {
+  carouselIndex = (carouselIndex + 1) % FOOD_MODELS.length;
+
+  document.querySelectorAll(".carousel-card").forEach((card, idx) => {
+    card.classList.toggle("lit", idx === carouselIndex);
+  });
+
+  const activeCard = document.getElementById("dec-card-" + carouselIndex);
+  if (activeCard) {
+    activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }
+
+  const banner = document.getElementById("override-banner");
+  document.getElementById("override-question").textContent = "Would you like an alternative?";
+  document.getElementById("override-affirmation").textContent = "Your choice matters! AI provides guidance, but humans make the final decision.";
+  banner.classList.add("visible");
+}
+
+function confirmFinalDecision(food, wasOverridden) {
+  document.getElementById("done-icon").textContent = food.icon;
+  document.getElementById("done-headline").textContent = wasOverridden ? "Human Decision Confirmed!" : "Selection Confirmed!";
+  document.getElementById("done-food").textContent = food.name + " (" + food.category + ")";
+  showScreen("screen-done");
+}
+
+function backToChallenge() { showScreen("screen-challenge"); }
+
+function resetToScanner() {
+  stopScanner();
+  showScreen("screen-scan");
+  document.getElementById("start-btn").style.display = "block";
+  document.getElementById("reader").innerHTML = "";
+  document.getElementById("cam-status").textContent = "Scan any of the 10 Genetic Identity QR Cards (or tap a card below to simulate)";
+}
+
+window.addEventListener("load", () => {
+  renderTenQrCards();
+  const url = decodeURIComponent(window.location.href).toUpperCase();
+  const found = Object.keys(GENETIC_CARDS).find(code => url.includes(code));
+  if (found) loadChallenge(found);
+});
+</script>
+</body>
+</html>
