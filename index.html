@@ -325,15 +325,18 @@ document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
 document.getElementById(id).classList.add("active");
 window.scrollTo({ top: 0, behavior: "smooth" });
 }
-window.addEventListener("load", () => {
+  window.addEventListener("load", () => {
     renderProfileList();
 
     const fullUrl = decodeURIComponent(window.location.href).toUpperCase();
     const match = fullUrl.match(/GENOME\d+/);
-    if (match && GENOME_DB[match[0]]) {
-      openProfile(match[0]);
+    const code = match ? match.at(0) : "";
+
+    if (code && GENOME_DB[code]) {
+      openProfile(code);
     }
   });
+
 function renderProfileList() {
 const list = document.getElementById("profile-list");
 list.innerHTML = "";
