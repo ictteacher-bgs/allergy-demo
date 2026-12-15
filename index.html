@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GENOME 360 — Kiosk Scanner</title>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
@@ -112,8 +111,7 @@
     </div>
   </div>
 </div>
-
-<script>
+  <script>
 const DB = {
   GENOME001: { gene: "MCM6 / LCT", trait: "Lactose Intolerance Sensitivity", desc: "Reduced lactase enzyme makes digesting regular dairy difficult.", options: [
     { name: "Whole Dairy Milk", image: "milk.jpg", issue: "High lactose triggers bloating.", swaps: [
@@ -184,7 +182,8 @@ const DB = {
     ]}
   ]}
 };
-  let html5QrCode = null;
+let videoStream = null;
+let scanLoop = null;
 let activeProfile = null;
 
 function showScreen(id) {
@@ -195,41 +194,53 @@ function showScreen(id) {
 async function startScanner() {
   const status = document.getElementById("cam-status");
   const btn = document.getElementById("start-btn");
+  const reader = document.getElementById("reader");
+
   btn.style.display = "none";
-  status.textContent = "Opening camera...";
+  status.textContent = "Requesting camera access...";
 
   try {
-    const devices = await Html5Qrcode.getCameras();
-    if (!devices || devices.length === 0) throw new Error("No camera found.");
-    let cam = devices.find(d => d.label.toLowerCase().includes("back") || d.label.toLowerCase().includes("rear"));
-    let camId = cam ? cam.id : devices.at(0).id;
+    videoStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
 
-    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
-    await html5QrCode.start(
-      camId,
-      { fps: 10, qrbox: { width: 230, height: 230 } },
-      (decodedText) => {
-        const clean = decodedText.toUpperCase();
-        const found = Object.keys(DB).find(code => clean.includes(code));
-        if (found) {
-          stopScanner();
-          startGeneticAnalysis(found);
-        } else {
-          status.textContent = "QR not recognized. Hold a GENOME QR card in front of camera.";
-        }
-      },
-      () => {}
-    );
+    reader.innerHTML = '<video id="cam-video" autoplay playsinline muted style="width:100%; display:block;"></video>';
+    const video = document.getElementById("cam-video");
+    video.srcObject = videoStream;
+    await video.play();
+
     status.textContent = "Hold visitor's physical QR card in front of the camera";
+
+    if ("BarcodeDetector" in window) {
+      const detector = new BarcodeDetector({ formats: ["qr_code"] });
+      scanLoop = setInterval(async () => {
+        try {
+          const codes = await detector.detect(video);
+          if (codes.length > 0) {
+            const raw = codes.at(0).rawValue.toUpperCase();
+            const found = Object.keys(DB).find(c => raw.includes(c));
+            if (found) {
+              stopScanner();
+              startGeneticAnalysis(found);
+            }
+          }
+        } catch (e) {}
+      }, 400);
+    } else {
+      status.textContent = "Camera live! Use Chrome/Edge on laptop or Android for auto QR scan.";
+    }
   } catch (err) {
     btn.style.display = "block";
-    status.textContent = "Camera blocked or unavailable. Allow camera permission in browser settings.";
+    status.textContent = "Camera error: " + err.name + " - " + err.message;
   }
 }
 
-async function stopScanner() {
-  if (html5QrCode && html5QrCode.isScanning) {
-    try { await html5QrCode.stop(); } catch (e) {}
+function stopScanner() {
+  if (scanLoop) clearInterval(scanLoop);
+  if (videoStream) {
+    videoStream.getTracks().forEach(t => t.stop());
+    videoStream = null;
   }
 }
 
@@ -290,6 +301,12 @@ function resetToScanner() {
   showScreen("screen-home");
   startScanner();
 }
+
+window.addEventListener("load", () => {
+  const url = decodeURIComponent(window.location.href).toUpperCase();
+  const found = Object.keys(DB).find(code => url.includes(code));
+  if (found) startGeneticAnalysis(found);
+});
 </script>
 </body>
 </html>
