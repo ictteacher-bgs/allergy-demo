@@ -326,13 +326,14 @@ document.getElementById(id).classList.add("active");
 window.scrollTo({ top: 0, behavior: "smooth" });
 }
 window.addEventListener("load", () => {
-renderProfileList();
-const fullUrl = window.location.href.toUpperCase();
-const match = fullUrl.match(/GENOME\d+/);
-if (match && GENOME_DB[match[0]]) {
-openProfile(match[0]);
-}
-});
+    renderProfileList();
+
+    const fullUrl = decodeURIComponent(window.location.href).toUpperCase();
+    const match = fullUrl.match(/GENOME\d+/);
+    if (match && GENOME_DB[match[0]]) {
+      openProfile(match[0]);
+    }
+  });
 function renderProfileList() {
 const list = document.getElementById("profile-list");
 list.innerHTML = "";
