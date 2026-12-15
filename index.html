@@ -8,7 +8,7 @@
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
-    .app { width: 100%; max-width: 720px; background: #111827; border: 1px solid #1f2937; border-radius: 24px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,0.65); }
+    .app { width: 100%; max-width: 740px; background: #111827; border: 1px solid #1f2937; border-radius: 24px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,0.65); }
     .header { text-align: center; margin-bottom: 18px; cursor: pointer; }
     .header img.logo { width: 80px; height: 80px; object-fit: cover; border-radius: 18px; margin-bottom: 8px; border: 2px solid #38bdf8; }
     .header h1 { margin: 0; font-size: 1.7rem; color: #38bdf8; }
@@ -16,11 +16,22 @@
     .screen { display: none; }
     .screen.active { display: block; }
     .stage-pill { display: inline-block; background: #0284c7; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 8px; text-transform: uppercase; }
-    #reader { width: 100%; min-height: 260px; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid #38bdf8; margin-bottom: 12px; }
+    #reader { width: 100%; min-height: 250px; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid #38bdf8; margin-bottom: 12px; }
     .status { text-align: center; font-size: 0.92rem; color: #94a3b8; margin-bottom: 12px; }
     .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
     .card.challenge { border-left: 6px solid #38bdf8; }
     .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 8px; }
+
+    /* 10 QR Cards Grid */
+    .qr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    @media (min-width: 540px) { .qr-grid { grid-template-columns: repeat(5, 1fr); } }
+    .qr-card-item { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .qr-card-item:hover { border-color: #38bdf8; transform: translateY(-2px); }
+    .qr-card-item img { width: 84px; height: 84px; background: #fff; padding: 4px; border-radius: 8px; display: block; margin: 0 auto 6px; }
+    .qr-card-code { font-size: 0.78rem; font-weight: 800; color: #38bdf8; }
+    .qr-card-marker { font-size: 0.68rem; color: #94a3b8; margin-top: 2px; }
+
+    /* 6 Food Model Buttons Grid */
     .food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
     @media (min-width: 540px) { .food-grid { grid-template-columns: repeat(3, 1fr); } }
     .food-model-btn { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 14px 10px; color: #f8fafc; cursor: pointer; text-align: center; transition: 0.2s; display: flex; flex-direction: column; align-items: center; }
@@ -29,23 +40,29 @@
     .model-icon { font-size: 2.3rem; margin-bottom: 6px; }
     .model-name { font-size: 1.02rem; font-weight: 800; }
     .model-cat { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+
+    /* Chamber & LEDs */
     .chamber-box { text-align: center; padding: 28px 18px; background: #0f172a; border-radius: 20px; border: 2px solid #334155; }
     .led-ring { width: 150px; height: 150px; margin: 14px auto 18px; border-radius: 50%; border: 6px dashed #38bdf8; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.9) 70%); animation: rotateChamber 3.5s linear infinite, ledFlash 0.6s infinite alternate; }
     .chamber-food { font-size: 3.6rem; animation: counterRotate 3.5s linear infinite; }
     @keyframes rotateChamber { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     @keyframes counterRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
     @keyframes ledFlash { 0% { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56,189,248,0.4); } 50% { border-color: #facc15; box-shadow: 0 0 35px rgba(250,204,21,0.85); } 100% { border-color: #34d399; box-shadow: 0 0 25px rgba(52,211,153,0.75); } }
+
     .reveal-chamber { border-radius: 18px; padding: 20px; margin-bottom: 16px; text-align: center; transition: 0.4s; }
     .reveal-chamber.green-glow { background: rgba(6, 78, 59, 0.45); border: 3px solid #10b981; box-shadow: 0 0 30px rgba(16, 185, 129, 0.55); }
     .reveal-chamber.amber-glow { background: rgba(120, 53, 15, 0.45); border: 3px solid #f59e0b; box-shadow: 0 0 30px rgba(245, 158, 11, 0.55); }
+
     .carousel-track { display: flex; gap: 12px; overflow-x: auto; scroll-behavior: smooth; padding: 8px 4px 12px; scrollbar-width: thin; scrollbar-color: #38bdf8 #1e293b; }
     .carousel-card { min-width: 220px; flex: 1 0 220px; background: #1e293b; border-radius: 16px; padding: 14px; border: 2px solid #334155; cursor: pointer; transition: 0.3s; opacity: 0.75; text-align: center; }
     .carousel-card.lit { opacity: 1; border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.65); transform: scale(1.02); }
+
     .btn-override { display: block; width: 100%; margin: 14px 0; padding: 18px 16px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65); animation: overrideGlow 2s infinite alternate; }
     .override-title { display: block; font-size: 1.45rem; font-weight: 900; letter-spacing: 1.5px; }
     .override-sub { display: block; font-size: 0.92rem; font-weight: 600; color: #fef08a; margin: 3px 0 6px; }
     .override-cta { display: inline-block; background: #090d16; color: #fde047; padding: 6px 16px; border-radius: 999px; font-size: 1rem; font-weight: 800; }
     @keyframes overrideGlow { 0% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.55); } 100% { box-shadow: 0 0 34px rgba(253, 224, 71, 0.95); } }
+
     .override-banner { display: none; background: #422006; border: 2px solid #facc15; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; text-align: center; }
     .override-banner.visible { display: block; }
     button.action { display: block; width: 100%; padding: 14px 18px; border: none; border-radius: 14px; font-size: 1.02rem; font-weight: 700; cursor: pointer; margin-top: 10px; text-align: center; }
@@ -62,13 +79,16 @@
     <p>Interactive Genetic Nutrition Station</p>
   </div>
 
+  <!-- STEP 1: SCAN -->
   <div id="screen-scan" class="screen active">
     <div style="text-align:center;"><span class="stage-pill">Step 1 • Scan</span></div>
     <div id="reader"></div>
-    <div class="status" id="cam-status">Present a simulated genetic identity QR card to the scanner</div>
+    <div class="status" id="cam-status">Scan any of the 10 Genetic Identity QR Cards (or tap a card below to simulate)</div>
     <button class="action btn-primary" id="start-btn" onclick="startScanner()">📷 Activate QR Card Scanner</button>
+    <div class="qr-grid" id="qr-cards-grid"></div>
   </div>
 
+  <!-- STEP 2 & 3: CHALLENGE & CHOOSE -->
   <div id="screen-challenge" class="screen">
     <span class="stage-pill">Step 2 • Challenge</span>
     <div class="card challenge">
@@ -82,6 +102,7 @@
     <div class="food-grid" id="food-models-grid"></div>
   </div>
 
+  <!-- STEP 4: ANALYZE -->
   <div id="screen-analyze" class="screen">
     <span class="stage-pill" style="background:#d97706;">Step 4 • Analyze</span>
     <div class="chamber-box">
@@ -92,6 +113,7 @@
     </div>
   </div>
 
+  <!-- STEP 5 & 6: REVEAL & HUMAN DECISION -->
   <div id="screen-reveal" class="screen">
     <span class="stage-pill" id="reveal-pill">Step 5 • Reveal</span>
     <div id="reveal-chamber" class="reveal-chamber">
@@ -100,24 +122,7 @@
       <p style="margin:0; font-size:0.96rem; line-height:1.45; color:#f8fafc;" id="reveal-reason"></p>
     </div>
     <span class="stage-pill" style="background:#7c3aed;">Step 6 • Human Decision</span>
-    <p style="margin:4px 0 8px; font-size:0.92rem; color:#cbd5e1;">Accept the simulated AI recommendation or choose any alternative food below:</p>
-    <button class="btn-override" onclick="triggerHumanOverride()">
-      <span class="override-title">HUMAN OVERRIDE</span>
-      <span class="override-sub">AI recommends. Humans decide.</span>
-      <span class="override-cta">CHANGE MY FOOD!</span>
-    </button>
-    <div id="override-banner" class="override-banner">
-      <div id="override-question" style="font-size:1.05rem; font-weight:800; color:#fde047; margin-bottom:3px;"></div>
-      <div id="override-affirmation" style="font-size:0.9rem; color:#fef9c3;"></div>
-    </div>
-    <div id="decision-carousel" class="carousel-track"></div>
-    <button class="action btn-ghost" onclick="backToChallenge()">← Test Another Food Model</button>
-  </div>
-
-  <div id="screen-done" class="screen">
-    <div class="thank-you-box">
-      <div style="font-size:3.5rem; margin-bottom:8px;" id="done-icon">🥗</div>
-      <script>
+<script>
 const FOOD_MODELS = [
   { id: "milk", num: 1, name: "Milk", category: "Dairy", icon: "🥛", benefit: "Rich in calcium, vitamin D, and dairy protein." },
   { id: "salmon", num: 2, name: "Salmon", category: "Omega-3", icon: "🐟", benefit: "Packed with bioavailable EPA & DHA omega-3 fatty acids." },
@@ -127,99 +132,7 @@ const FOOD_MODELS = [
   { id: "grains", num: 6, name: "Whole grains", category: "Fiber", icon: "🌾", benefit: "Slow-digesting dietary fiber for steady energy." }
 ];
 
-const GENETIC_CARDS = {
-  GENOME001: {
-    marker: "MCM6 / LCT",
-    trait: "Lactose Intolerance Sensitivity",
-    desc: "Reduced lactase enzyme activity makes regular dairy harder to digest. Which food suits you best?",
-    unsuitable: ["milk"],
-    recommendedId: "salmon",
-    reasons: {
-      milk: "Amber Alert: Regular dairy milk contains high lactose, which your MCM6/LCT marker struggles to break down—leading to bloating.",
-      salmon: "Green Match: Salmon is 100% dairy-free and delivers anti-inflammatory omega-3s and vitamin D without lactose.",
-      eggs: "Green Match: Eggs are naturally lactose-free and provide gentle, complete protein.",
-      broccoli: "Green Match: Broccoli offers plant-based calcium and fiber with zero dairy lactose.",
-      berries: "Green Match: Berries are dairy-free and rich in gut-soothing antioxidants.",
-      grains: "Green Match: Whole grains provide steady fiber without triggering lactose sensitivity."
-    }
-  },
-  GENOME002: {
-    marker: "FADS1",
-    trait: "Low Omega-3 Conversion Efficiency",
-    desc: "Your FADS1 marker reduces conversion of plant fats into active EPA/DHA omega-3s. Select a food to support heart and brain health.",
-    unsuitable: ["grains", "milk"],
-    recommendedId: "salmon",
-    reasons: {
-      salmon: "Green Match: Salmon provides direct, ready-to-use EPA and DHA omega-3s that bypass your FADS1 conversion bottleneck.",
-      eggs: "Green Match: Eggs supply bioavailable DHA and choline to support cell membranes.",
-      broccoli: "Green Match: Broccoli pairs well with omega-3s and supports cellular detox pathways.",
-      berries: "Green Match: Berries protect delicate fatty acids from oxidative stress.",
-      milk: "Amber Alert: Standard milk is low in direct EPA/DHA omega-3s needed for your FADS1 profile.",
-      grains: "Amber Alert: Whole grains provide great fiber, but lack the direct marine EPA/DHA omega-3s your marker prioritizes."
-    }
-  },
-  GENOME003: {
-    marker: "PEMT / CHDH",
-    trait: "Choline & Egg Protein Sensitivity",
-    desc: "Your PEMT/CHDH variant influences choline metabolism and egg protein digestion. Choose a suitable food option.",
-    unsuitable: ["eggs"],
-    recommendedId: "broccoli",
-    reasons: {
-      eggs: "Amber Alert: Your PEMT/CHDH profile flags potential sensitivity to concentrated egg proteins and yolk lipids.",
-      broccoli: "Green Match: Broccoli provides plant-based choline and methyl-donor nutrients gently.",
-      salmon: "Green Match: Salmon delivers high-quality protein and natural choline without egg allergens.",
-      berries: "Green Match: Berries offer clean, anti-inflammatory antioxidants.",
-      grains: "Green Match: Whole grains supply B-vitamins that support your methylation pathway.",
-      milk: "Green Match: Milk offers complete protein as a smooth alternative to eggs."
-    }
-  },
-  GENOME004: {
-    marker: "TAS2R38 / GSTM1",
-    trait: "Bitter Taste & Cruciferous Sensitivity",
-    desc: "Your TAS2R38 receptor heightens bitter perception of raw cruciferous compounds. Select a comfortable, nutrient-rich food.",
-    unsuitable: ["broccoli"],
-    recommendedId: "berries",
-    reasons: {
-      broccoli: "Amber Alert: Your TAS2R38 marker detects strong bitterness in raw broccoli compounds, making it less enjoyable for your palate.",
-      berries: "Green Match: Berries provide rich phytonutrients and antioxidants with natural sweetness.",
-      salmon: "Green Match: Salmon delivers clean protein and omega-3s without bitter sulfur compounds.",
-      eggs: "Green Match: Eggs are mild-tasting and packed with essential amino acids.",
-      grains: "Green Match: Whole grains offer a mild, nutty flavor with sustained fiber.",
-      milk: "Green Match: Milk provides soothing calcium and protein without bitter plant compounds."
-    }
-  },
-  GENOME005: {
-    marker: "SOD2",
-    trait: "Elevated Oxidative Stress & Recovery Need",
-    desc: "Your SOD2 enzyme variant increases cellular oxidative stress, raising your need for antioxidant-rich foods.",
-    unsuitable: ["milk", "eggs"],
-    recommendedId: "berries",
-    reasons: {
-      berries: "Green Match: Berries are packed with anthocyanins and polyphenols that directly neutralize free radicals for your SOD2 marker.",
-      broccoli: "Green Match: Broccoli activates natural cellular antioxidant defenses.",
-      salmon: "Green Match: Salmon's omega-3s help calm exercise and oxidative inflammation.",
-      grains: "Green Match: Whole grains contain protective phenolic antioxidants and fiber.",
-      milk: "Amber Alert: Milk provides protein, but lacks the concentrated plant polyphenols needed for high oxidative stress.",
-      eggs: "Amber Alert: Eggs are nutritious protein, yet low in the polyphenols your SOD2 profile prioritizes."
-    }
-  },
-  GENOME006: {
-    marker: "HLA-DQ2 / DQ8",
-    trait: "Gluten & Wheat Grain Sensitivity",
-    desc: "Your HLA-DQ2/DQ8 marker indicates heightened digestive sensitivity to gluten found in many traditional grains.",
-    unsuitable: ["grains"],
-    recommendedId: "broccoli",
-    reasons: {
-      grains: "Amber Alert: Many traditional whole grains contain gluten proteins that can trigger gut irritation with your HLA-DQ2/DQ8 marker.",
-      broccoli: "Green Match: Broccoli is naturally gluten-free and provides gentle prebiotic fiber.",
-      salmon: "Green Match: Salmon is 100% gluten-free and helps soothe intestinal inflammation.",
-      eggs: "Green Match: Eggs are naturally grain-free and easy to digest.",
-      berries: "Green Match: Berries offer naturally gluten-free fiber and antioxidants.",
-      milk: "Green Match: Milk is naturally free of wheat gluten."
-    }
-  }
-};
-        let videoStream = null;
+  let videoStream = null;
 let scanLoop = null;
 let currentCardCode = "GENOME001";
 let currentCard = GENETIC_CARDS.GENOME001;
@@ -227,7 +140,31 @@ let carouselIndex = 0;
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
+  const target = document.getElementById(id);
+  if (target) target.classList.add("active");
+}
+
+function renderTenQrCards() {
+  const grid = document.getElementById("qr-cards-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  Object.keys(GENETIC_CARDS).forEach(code => {
+    const info = GENETIC_CARDS[code];
+    const qrUrl = `https://qrserver.com{encodeURIComponent(code)}`;
+    const div = document.createElement("div");
+    div.className = "qr-card-item";
+    div.title = "Tap to simulate scanning " + code;
+    div.innerHTML = `
+      <img src="${qrUrl}" alt="${code} QR" />
+      <div class="qr-card-code">${code}</div>
+      <div class="qr-card-marker">${info.marker}</div>
+    `;
+    div.onclick = () => {
+      stopScanner();
+      loadChallenge(code);
+    };
+    grid.appendChild(div);
+  });
 }
 
 async function startScanner() {
@@ -267,13 +204,14 @@ async function startScanner() {
         const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "attemptBoth" });
 
         if (qr && qr.data) {
-          const raw = qr.data.toUpperCase();
+          const raw = qr.data.toUpperCase().trim();
           const found = Object.keys(GENETIC_CARDS).find(c => raw.includes(c));
           if (found) {
             stopScanner();
+            status.textContent = "✅ Scanned " + found + "! Loading challenge...";
             loadChallenge(found);
           } else {
-            status.textContent = "Scanned: '" + qr.data + "' (Use GENOME001–GENOME006)";
+            status.textContent = "Scanned: '" + qr.data + "' (Use GENOME001–GENOME010)";
           }
         }
       }
@@ -285,7 +223,10 @@ async function startScanner() {
 }
 
 function stopScanner() {
-  if (scanLoop) clearInterval(scanLoop);
+  if (scanLoop) {
+    clearInterval(scanLoop);
+    scanLoop = null;
+  }
   if (videoStream) {
     videoStream.getTracks().forEach(t => t.stop());
     videoStream = null;
@@ -295,6 +236,7 @@ function stopScanner() {
 function loadChallenge(code) {
   currentCardCode = code;
   currentCard = GENETIC_CARDS[code];
+  if (!currentCard) return;
 
   document.getElementById("c-card-id").textContent = "IDENTITY CARD: " + code;
   document.getElementById("c-trait").textContent = currentCard.trait;
@@ -326,7 +268,7 @@ function analyzeFoodChoice(food) {
 
   setTimeout(() => {
     revealEvaluation(food);
-  }, 3500);
+  }, 3000);
 }
 
 function revealEvaluation(selectedFood) {
@@ -421,10 +363,11 @@ function backToChallenge() { showScreen("screen-challenge"); }
 
 function resetToScanner() {
   showScreen("screen-scan");
-  startScanner();
+  document.getElementById("start-btn").style.display = "block";
 }
 
 window.addEventListener("load", () => {
+  renderTenQrCards();
   const url = decodeURIComponent(window.location.href).toUpperCase();
   const found = Object.keys(GENETIC_CARDS).find(code => url.includes(code));
   if (found) loadChallenge(found);
@@ -433,3 +376,156 @@ window.addEventListener("load", () => {
 </body>
 </html>
 
+
+const GENETIC_CARDS = {
+  GENOME001: {
+    marker: "MCM6 / LCT",
+    trait: "Lactose Intolerance Sensitivity",
+    desc: "Reduced lactase enzyme activity makes regular dairy harder to digest.",
+    unsuitable: ["milk"],
+    recommendedId: "salmon",
+    reasons: {
+      milk: "Amber Alert: Regular dairy milk contains high lactose, which your MCM6/LCT marker struggles to break down.",
+      salmon: "Green Match: Salmon is 100% dairy-free and delivers anti-inflammatory omega-3s and vitamin D.",
+      eggs: "Green Match: Eggs are naturally lactose-free and provide gentle, complete protein.",
+      broccoli: "Green Match: Broccoli offers plant-based calcium and fiber with zero lactose.",
+      berries: "Green Match: Berries are dairy-free and rich in gut-soothing antioxidants.",
+      grains: "Green Match: Whole grains provide steady fiber without dairy sugars."
+    }
+  },
+  GENOME002: {
+    marker: "FADS1",
+    trait: "Low Omega-3 Conversion Efficiency",
+    desc: "Reduces conversion of plant fats into active EPA/DHA omega-3s.",
+    unsuitable: ["grains", "milk"],
+    recommendedId: "salmon",
+    reasons: {
+      salmon: "Green Match: Salmon provides direct, bioavailable EPA and DHA omega-3s.",
+      eggs: "Green Match: Eggs supply bioavailable DHA and choline to support cell membranes.",
+      broccoli: "Green Match: Broccoli pairs well with omega-3s and supports cellular detox.",
+      berries: "Green Match: Berries protect delicate fatty acids from oxidative stress.",
+      milk: "Amber Alert: Standard milk is low in direct marine EPA/DHA omega-3s.",
+      grains: "Amber Alert: Whole grains provide fiber, but lack active EPA/DHA omega-3s."
+    }
+  },
+  GENOME003: {
+    marker: "PEMT / CHDH",
+    trait: "Choline & Egg Protein Sensitivity",
+    desc: "Influences choline metabolism and egg protein digestion.",
+    unsuitable: ["eggs"],
+    recommendedId: "broccoli",
+    reasons: {
+      eggs: "Amber Alert: Your PEMT/CHDH profile flags potential sensitivity to concentrated egg proteins.",
+      broccoli: "Green Match: Broccoli provides plant-based choline and methyl-donor nutrients gently.",
+      salmon: "Green Match: Salmon delivers high-quality protein and natural choline without egg allergens.",
+      berries: "Green Match: Berries offer clean, anti-inflammatory antioxidants.",
+      grains: "Green Match: Whole grains supply B-vitamins that support methylation.",
+      milk: "Green Match: Milk offers complete protein as a smooth alternative to eggs."
+    }
+  },
+  GENOME004: {
+    marker: "TAS2R38 / GSTM1",
+    trait: "Bitter Taste & Cruciferous Sensitivity",
+    desc: "Heightens bitter perception of raw cruciferous compounds.",
+    unsuitable: ["broccoli"],
+    recommendedId: "berries",
+    reasons: {
+      broccoli: "Amber Alert: Your TAS2R38 marker detects strong bitterness in raw broccoli compounds.",
+      berries: "Green Match: Berries provide rich phytonutrients and antioxidants with natural sweetness.",
+      salmon: "Green Match: Salmon delivers clean protein and omega-3s without bitter compounds.",
+      eggs: "Green Match: Eggs are mild-tasting and packed with essential amino acids.",
+      grains: "Green Match: Whole grains offer a mild, nutty flavor with sustained fiber.",
+      milk: "Green Match: Milk provides soothing calcium and protein."
+    }
+  },
+  GENOME005: {
+    marker: "SOD2",
+    trait: "Elevated Oxidative Stress Need",
+    desc: "Increases cellular oxidative stress, raising need for antioxidant-rich foods.",
+    unsuitable: ["milk", "eggs"],
+    recommendedId: "berries",
+    reasons: {
+      berries: "Green Match: Berries are packed with polyphenols that directly neutralize free radicals.",
+      broccoli: "Green Match: Broccoli activates natural cellular antioxidant defenses.",
+      salmon: "Green Match: Salmon's omega-3s help calm oxidative inflammation.",
+      grains: "Green Match: Whole grains contain protective phenolic antioxidants.",
+      milk: "Amber Alert: Milk lacks the concentrated plant polyphenols needed for high oxidative stress.",
+      eggs: "Amber Alert: Eggs provide protein, yet are low in plant polyphenols."
+    }
+  },
+  GENOME006: {
+    marker: "HLA-DQ2 / DQ8",
+    trait: "Gluten & Wheat Grain Sensitivity",
+    desc: "Indicates heightened digestive sensitivity to gluten found in traditional grains.",
+    unsuitable: ["grains"],
+    recommendedId: "broccoli",
+    reasons: {
+      grains: "Amber Alert: Traditional whole grains contain gluten proteins that can trigger gut irritation.",
+      broccoli: "Green Match: Broccoli is naturally gluten-free and provides gentle prebiotic fiber.",
+      salmon: "Green Match: Salmon is 100% gluten-free and helps soothe intestinal inflammation.",
+      eggs: "Green Match: Eggs are naturally grain-free and easy to digest.",
+      berries: "Green Match: Berries offer naturally gluten-free fiber and antioxidants.",
+      milk: "Green Match: Milk is naturally free of wheat gluten."
+    }
+  },
+  GENOME007: {
+    marker: "MTHFR C677T",
+    trait: "Reduced Folate Conversion",
+    desc: "Lower efficiency converting synthetic folic acid; thrives on natural folate vegetables.",
+    unsuitable: ["grains"],
+    recommendedId: "broccoli",
+    reasons: {
+      broccoli: "Green Match: Broccoli is loaded with natural, bioavailable folate for your MTHFR profile.",
+      eggs: "Green Match: Eggs supply natural methyl-donors and B-vitamins.",
+      berries: "Green Match: Berries provide natural folate and vitamin C.",
+      salmon: "Green Match: Salmon supplies vitamin B12 to partner with natural folate.",
+      milk: "Green Match: Milk provides supportive B2 and B12 cofactors.",
+      grains: "Amber Alert: Enriched grains often rely on synthetic folic acid rather than natural folate."
+    }
+  },
+  GENOME008: {
+    marker: "VDR / GC",
+    trait: "Vitamin D Absorption Efficiency",
+    desc: "Reduced vitamin D receptor efficiency requires steady dietary vitamin D3.",
+    unsuitable: ["berries", "broccoli"],
+    recommendedId: "salmon",
+    reasons: {
+      salmon: "Green Match: Salmon is one of the richest natural sources of bioavailable Vitamin D3.",
+      eggs: "Green Match: Egg yolks provide natural Vitamin D3 paired with healthy fats.",
+      milk: "Green Match: Fortified milk supplies Vitamin D alongside calcium.",
+      grains: "Green Match: Whole grains provide magnesium to help activate Vitamin D.",
+      berries: "Amber Alert: Berries offer great antioxidants, but contain zero Vitamin D.",
+      broccoli: "Amber Alert: Broccoli provides calcium, yet lacks the fat-soluble Vitamin D3 your VDR marker needs."
+    }
+  },
+  GENOME009: {
+    marker: "TCF7L2",
+    trait: "Blood Glucose Spike Sensitivity",
+    desc: "Fast-absorbing carbs cause sharper blood glucose spikes; fiber and protein stabilize levels.",
+    unsuitable: ["milk"],
+    recommendedId: "grains",
+    reasons: {
+      grains: "Green Match: High-fiber whole grains slow digestion for steady blood sugar.",
+      eggs: "Green Match: Eggs provide zero-carb protein to prevent glucose spikes.",
+      salmon: "Green Match: Salmon offers protein and omega-3s for insulin sensitivity.",
+      broccoli: "Green Match: Low-glycemic broccoli fiber slows carbohydrate absorption.",
+      berries: "Green Match: Low-glycemic berries satisfy sweet cravings without glucose spikes.",
+      milk: "Amber Alert: Liquid milk sugars absorb faster than solid protein and high-fiber foods."
+    }
+  },
+  GENOME010: {
+    marker: "FTO / APOA2",
+    trait: "Saturated Fat Sensitivity",
+    desc: "Higher saturated fat intake links to stronger lipid responses; unsaturated fats are preferred.",
+    unsuitable: ["milk", "eggs"],
+    recommendedId: "salmon",
+    reasons: {
+      salmon: "Green Match: Salmon is rich in heart-healthy unsaturated omega-3 fats.",
+      broccoli: "Green Match: Zero-fat cruciferous fiber supports healthy lipid metabolism.",
+      berries: "Green Match: Antioxidant polyphenols protect blood lipids from oxidation.",
+      grains: "Green Match: Soluble fiber in whole grains helps bind and clear cholesterol.",
+      milk: "Amber Alert: Whole dairy milk contains saturated fats flagged by your APOA2 marker.",
+      eggs: "Amber Alert: Concentrated egg yolks add dietary lipids flagged for moderation."
+    }
+  }
+};
