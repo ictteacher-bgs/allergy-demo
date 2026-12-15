@@ -138,17 +138,17 @@
 </div>
   <script>
 const EXTRA_FOODS = [
-  { title: "Milk", category: "Dairy", image: "milk.jpg", benefit: "Rich source of calcium, vitamin D, and complete dairy protein." },
-  { title: "Salmon", category: "Omega-3", image: "salmon.jpg", benefit: "Packed with heart-healthy EPA and DHA omega-3 fatty acids." },
-  { title: "Eggs", category: "Protein", image: "eggs.jpg", benefit: "High-quality complete protein with essential amino acids and choline." },
-  { title: "Broccoli", category: "Vegetables", image: "broccoli.jpg", benefit: "Cruciferous vegetable rich in vitamins C, K, and protective sulforaphane." },
-  { title: "Berries", category: "Antioxidants", image: "berries.jpg", benefit: "Loaded with cellular antioxidants, polyphenols, and natural fiber." },
-  { title: "Whole grains", category: "Fiber", image: "whole-grains.jpg", benefit: "Provides sustained energy and digestive-supporting dietary fiber." }
+  { title: "Milk", category: "Dairy • MCM6 / LCT", image: "milk.jpg", benefit: "Rich source of calcium, vitamin D, and complete dairy protein." },
+  { title: "Salmon", category: "Omega-3 • FADS1", image: "salmon.jpg", benefit: "Packed with heart-healthy EPA and DHA omega-3 fatty acids." },
+  { title: "Eggs", category: "Protein • PEMT / CHDH", image: "eggs.jpg", benefit: "High-quality complete protein with essential amino acids and choline." },
+  { title: "Broccoli", category: "Vegetables • TAS2R38 / GSTM1", image: "broccoli.jpg", benefit: "Cruciferous vegetable rich in vitamins C, K, and protective sulforaphane." },
+  { title: "Berries", category: "Antioxidants • SOD2", image: "berries.jpg", benefit: "Loaded with cellular antioxidants, polyphenols, and natural fiber." },
+  { title: "Whole grains", category: "Fiber • TCF7L2 / HLA-DQ2", image: "whole-grains.jpg", benefit: "Provides sustained energy and digestive-supporting dietary fiber." }
 ];
 
 const DB = {
-  GENOME001: { gene: "MCM6 / LCT", trait: "Lactose Intolerance Sensitivity", desc: "Reduced lactase enzyme makes digesting regular dairy difficult.", options: [
-    { name: "Whole Dairy Milk", image: "milk.jpg", issue: "High lactose triggers bloating.", swaps: [
+  GENOME001: { gene: "MCM6 / LCT", trait: "Lactose & Dairy Sensitivity", desc: "Reduced lactase enzyme makes digesting regular dairy milk difficult.", options: [
+    { name: "Milk (Dairy)", image: "milk.jpg", issue: "High lactose in regular dairy milk triggers bloating and discomfort.", swaps: [
       { title: "Lactose-Free Milk", image: "lactose-free-milk.jpg", benefit: "Same protein & calcium without lactose." },
       { title: "Unsweetened Almond Milk", image: "almond-milk.jpg", benefit: "Plant-based, zero lactose, low calorie." }
     ]},
@@ -173,46 +173,58 @@ const DB = {
       { title: "Baked Kale Chips", image: "kale-chips.jpg", benefit: "Rich in potassium to naturally balance sodium." }
     ]}
   ]},
-  GENOME004: { gene: "TCF7L2", trait: "Elevated Sugar Sensitivity", desc: "Refined carbs and sugars cause sharper blood glucose spikes.", options: [
+  GENOME004: { gene: "TCF7L2", trait: "Carbohydrate & Fiber Response", desc: "Refined carbs cause glucose spikes; slow-digesting fiber supports steady energy.", options: [
     { name: "White Bread & Sweet Jam", image: "white-bread.jpg", issue: "Fast starches trigger rapid insulin spikes.", swaps: [
-      { title: "Whole-Grain Toast with Avocado", image: "avocado-toast.jpg", benefit: "Fiber and healthy fats slow glucose absorption." },
-      { title: "Chia Seed Berry Pudding", image: "chia-pudding.jpg", benefit: "Soluble fiber keeps blood sugar steady." }
+      { title: "Whole grains (Fiber Bowl)", image: "whole-grains.jpg", benefit: "Slow-release dietary fiber keeps blood sugar steady." },
+      { title: "Chia Seed Berry Pudding", image: "chia-pudding.jpg", benefit: "Soluble fiber slows glucose absorption." }
     ]}
   ]},
   GENOME005: { gene: "FTO / APOA2", trait: "Saturated Fat Sensitivity", desc: "Higher saturated fat intake links to stronger cholesterol responses.", options: [
     { name: "Double Cheeseburger & Fries", image: "burger.jpg", issue: "Heavy saturated fat load.", swaps: [
-      { title: "Grilled Salmon & Avocado Bowl", image: "salmon-bowl.jpg", benefit: "Rich in heart-healthy omega-3 unsaturated fats." },
+      { title: "Salmon (Omega-3 Bowl)", image: "salmon.jpg", benefit: "Rich in heart-healthy omega-3 unsaturated fats." },
       { title: "Grilled Chicken & Hummus Wrap", image: "chicken-wrap.jpg", benefit: "Lean protein paired with olive-oil tahini." }
     ]}
   ]},
-  GENOME006: { gene: "HLA-DQ2 / DQ8", trait: "Gluten & Wheat Sensitivity", desc: "Gluten sensitivity can trigger gut inflammation and fatigue after wheat.", options: [
-    { name: "Traditional Wheat Pasta", image: "pasta.jpg", issue: "Contains gluten proteins that irritate digestion.", swaps: [
-      { title: "Red Lentil or Chickpea Pasta", image: "lentil-pasta.jpg", benefit: "100% gluten-free with high plant protein." },
+  GENOME006: { gene: "HLA-DQ2 / DQ8", trait: "Gluten & Grain Fiber Sensitivity", desc: "Gluten sensitivity can trigger gut inflammation after traditional wheat.", options: [
+    { name: "Whole grains (Wheat Pasta)", image: "whole-grains.jpg", issue: "Contains gluten proteins that can irritate sensitive digestion.", swaps: [
+      { title: "Quinoa & Brown Rice Bowl", image: "lentil-pasta.jpg", benefit: "100% gluten-free whole-grain fiber." },
       { title: "Zucchini Noodles with Pesto", image: "zoodles.jpg", benefit: "Light, anti-inflammatory, and grain-free." }
     ]}
   ]},
   GENOME007: { gene: "MTHFR C677T", trait: "Reduced Folate Conversion", desc: "Lower efficiency converting synthetic folic acid; thrives on leafy greens.", options: [
     { name: "Processed White Cereal", image: "cereal.jpg", issue: "Relies on synthetic folic acid and added sugar.", swaps: [
-      { title: "Spinach, Egg & Avocado Scramble", image: "spinach-eggs.jpg", benefit: "Loaded with natural bioactive folate." },
+      { title: "Broccoli & Spinach Scramble", image: "broccoli.jpg", benefit: "Loaded with natural bioactive folate." },
       { title: "Lentil & Kale Power Salad", image: "kale-salad.jpg", benefit: "Provides 90% of natural daily folate." }
     ]}
   ]},
   GENOME008: { gene: "VDR / GC", trait: "Vitamin D Absorption Efficiency", desc: "Reduced vitamin D receptor efficiency requires steady dietary vitamin D3.", options: [
     { name: "Plain White Rice Bowl", image: "white-rice.jpg", issue: "Low in fat-soluble vitamins.", swaps: [
-      { title: "Wild Salmon & Mushrooms over Brown Rice", image: "salmon-rice.jpg", benefit: "Top natural food sources of Vitamin D." },
-      { title: "Fortified Oat Yogurt with Almonds", image: "oat-yogurt.jpg", benefit: "Combines Vitamin D with magnesium." }
+      { title: "Salmon (Omega-3 & Vitamin D)", image: "salmon.jpg", benefit: "Top natural food source of bioavailable Vitamin D3." },
+      { title: "Eggs (Protein & D3)", image: "eggs.jpg", benefit: "Natural yolk Vitamin D paired with complete protein." }
     ]}
   ]},
-  GENOME009: { gene: "FADS1", trait: "Omega-3 Conversion Sensitivity", desc: "Lower ability to convert plant ALA into EPA/DHA; benefits from marine omega-3s.", options: [
-    { name: "Fried Vegetable Oil Snacks", image: "fried-snacks.jpg", issue: "High omega-6 oils compete with omega-3s.", swaps: [
-      { title: "Baked Sardines on Whole Crackers", image: "sardines.jpg", benefit: "Direct bioavailable EPA and DHA omega-3s." },
-      { title: "Algae-Oil Berry Smoothie", image: "berry-smoothie.jpg", benefit: "Plant-based direct DHA/EPA source." }
+  GENOME009: { gene: "FADS1", trait: "Omega-3 Conversion Sensitivity", desc: "Lower ability to convert plant ALA into EPA/DHA; benefits from direct marine omega-3s.", options: [
+    { name: "Salmon (Omega-3 Fillet)", image: "salmon.jpg", issue: "Looking for an alternative to fish while keeping omega-3 intake high?", swaps: [
+      { title: "Algae-Oil Berry Smoothie", image: "berries.jpg", benefit: "Direct plant-based DHA & EPA omega-3s with antioxidants." },
+      { title: "Chia & Flax Whole Grain Bowl", image: "whole-grains.jpg", benefit: "Plant omega-3s combined with high soluble fiber." }
     ]}
   ]},
-  GENOME010: { gene: "SOD2", trait: "Oxidative Stress & Recovery", desc: "Higher cellular oxidative stress; benefits from polyphenol-rich foods.", options: [
-    { name: "Processed Deli Meat Sandwich", image: "deli-sandwich.jpg", issue: "Preservatives increase oxidative stress.", swaps: [
-      { title: "Turmeric Chickpea & Pomegranate Bowl", image: "chickpea-bowl.jpg", benefit: "Packed with cellular antioxidants." },
-      { title: "Dark Chocolate (85%) & Berries", image: "dark-chocolate.jpg", benefit: "Rich in protective flavanols." }
+  GENOME010: { gene: "SOD2", trait: "Oxidative Stress & Antioxidant Needs", desc: "Higher cellular oxidative stress; thrives on polyphenol-rich foods.", options: [
+    { name: "Berries (Antioxidants)", image: "berries.jpg", issue: "Want a different antioxidant-rich option for cellular recovery?", swaps: [
+      { title: "Steamed Broccoli & Turmeric Bowl", image: "broccoli.jpg", benefit: "Sulforaphane activates cellular antioxidant defenses." },
+      { title: "Dark Chocolate (85%) & Almonds", image: "dark-chocolate.jpg", benefit: "Rich in protective flavanols and vitamin E." }
+    ]}
+  ]},
+  GENOME011: { gene: "PEMT / CHDH", trait: "Protein & Choline Metabolism", desc: "Genetic variation affects choline synthesis and egg protein digestion.", options: [
+    { name: "Eggs (Protein)", image: "eggs.jpg", issue: "Egg intolerance or seeking a lighter protein & choline source.", swaps: [
+      { title: "Salmon & Quinoa Protein Plate", image: "salmon.jpg", benefit: "Complete amino acids plus natural dietary choline." },
+      { title: "Broccoli & Chickpea Power Bowl", image: "broccoli.jpg", benefit: "Plant-based protein and cruciferous nutrients." }
+    ]}
+  ]},
+  GENOME012: { gene: "TAS2R38 / GSTM1", trait: "Cruciferous & Bitter Taste Sensitivity", desc: "Heightened bitter taste receptor response to raw cruciferous vegetables.", options: [
+    { name: "Broccoli (Vegetables)", image: "broccoli.jpg", issue: "TAS2R38 marker increases bitter perception of raw broccoli.", swaps: [
+      { title: "Roasted Sweet Carrots & Berries", image: "berries.jpg", benefit: "Naturally sweet phytonutrients without bitter compounds." },
+      { title: "Whole grains & Roasted Squash", image: "whole-grains.jpg", benefit: "Mild, nutty flavor packed with fiber and beta-carotene." }
     ]}
   ]}
 };
@@ -270,7 +282,7 @@ async function startScanner() {
             stopScanner();
             startGeneticAnalysis(found);
           } else {
-            status.textContent = "Detected QR, but text is: '" + qr.data + "' (Needs GENOME001–GENOME010)";
+            status.textContent = "Detected QR, but text is: '" + qr.data + "' (Needs GENOME001–GENOME012)";
           }
         }
       }
@@ -323,7 +335,7 @@ function openHealthySwaps(i) {
   banner.classList.remove("visible");
 
   carouselItems = [
-    ...choice.swaps.map(s => ({ ...s, category: "Recommended Swap", isOverrideAlt: false })),
+    ...choice.swaps.map(s => ({ ...s, category: "Targeted Swap", isOverrideAlt: false })),
     ...EXTRA_FOODS.map(f => ({ ...f, isOverrideAlt: true }))
   ];
 
