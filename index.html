@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GENOME 360 — Kiosk Scanner</title>
-  <script src="https://raw.githubusercontent.com/cozmo/jsQR/master/dist/jsQR.js"></script>
+  <script src="jsQR.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
@@ -112,6 +112,7 @@
     </div>
   </div>
 </div>
+
   <script>
 const DB = {
   GENOME001: { gene: "MCM6 / LCT", trait: "Lactose Intolerance Sensitivity", desc: "Reduced lactase enzyme makes digesting regular dairy difficult.", options: [
@@ -183,7 +184,7 @@ const DB = {
     ]}
   ]}
 };
-let videoStream = null;
+    let videoStream = null;
 let scanLoop = null;
 let activeProfile = null;
 
@@ -202,7 +203,7 @@ async function startScanner() {
 
   try {
     videoStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment" },
+      video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false
     });
 
@@ -214,15 +215,19 @@ async function startScanner() {
     video.srcObject = videoStream;
     await video.play();
 
-    status.textContent = "Hold visitor's physical QR card in front of the camera";
+    status.textContent = "Hold QR card 20–30 cm away in bright light...";
 
     scanLoop = setInterval(() => {
-      if (video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR !== "undefined") {
+      if (typeof jsQR === "undefined") {
+        status.textContent = "Error: jsQR.js not loaded. Check exact filename 'jsQR.js' in GitHub.";
+        return;
+      }
+      if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+        const qr = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "attemptBoth" });
 
         if (qr && qr.data) {
           const raw = qr.data.toUpperCase();
@@ -231,11 +236,11 @@ async function startScanner() {
             stopScanner();
             startGeneticAnalysis(found);
           } else {
-            status.textContent = "Scanned: " + qr.data + " (Not a GENOME card)";
+            status.textContent = "Detected QR, but text is: '" + qr.data + "' (Needs GENOME001–GENOME010)";
           }
         }
       }
-    }, 300);
+    }, 250);
   } catch (err) {
     btn.style.display = "block";
     status.textContent = "Camera error: " + err.name + " - " + err.message;
