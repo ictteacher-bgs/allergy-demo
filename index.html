@@ -21,33 +21,54 @@
     .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
     .card.challenge { border-left: 6px solid #38bdf8; }
     .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 8px; }
-    .food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
-    @media (min-width: 540px) { .food-grid { grid-template-columns: repeat(3, 1fr); } }
-    .food-model-btn { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 14px 10px; color: #f8fafc; cursor: pointer; text-align: center; transition: 0.2s; display: flex; flex-direction: column; align-items: center; }
-    .food-model-btn:hover { border-color: #38bdf8; background: #26354d; transform: translateY(-2px); }
-    .model-num { background: #0f172a; color: #38bdf8; border: 1px solid #38bdf8; width: 26px; height: 26px; line-height: 24px; border-radius: 50%; font-size: 0.8rem; font-weight: 800; margin-bottom: 6px; }
-    .model-icon { font-size: 2.3rem; margin-bottom: 6px; }
-    .model-name { font-size: 1.02rem; font-weight: 800; }
-    .model-cat { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+
+    /* Single AI Suggested Food Card */
+    .ai-suggestion-box {
+      background: linear-gradient(135deg, #064e3b66 0%, #1e293b 100%);
+      border: 2px solid #10b981;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .ai-sug-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 220px; }
+    .ai-sug-icon { font-size: 3rem; background: #0f172a; padding: 12px; border-radius: 16px; border: 1px solid #10b981; }
+    .btn-accept-ai { background: #10b981; color: #090d16; border: none; border-radius: 12px; padding: 14px 18px; font-size: 0.98rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .btn-accept-ai:hover { background: #34d399; }
+
+    /* Illuminated Human Override Button */
+    .btn-override { display: block; width: 100%; margin: 12px 0; padding: 18px 16px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65); animation: overrideGlow 2s infinite alternate; }
+    .override-title { display: block; font-size: 1.45rem; font-weight: 900; letter-spacing: 1.5px; }
+    .override-sub { display: block; font-size: 0.92rem; font-weight: 600; color: #fef08a; margin: 3px 0 6px; }
+    .override-cta { display: inline-block; background: #090d16; color: #fde047; padding: 6px 16px; border-radius: 999px; font-size: 1rem; font-weight: 800; }
+    @keyframes overrideGlow { 0% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.55); } 100% { box-shadow: 0 0 34px rgba(253, 224, 71, 0.95); } }
+
+    .override-banner { display: none; background: #422006; border: 2px solid #facc15; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; text-align: center; }
+    .override-banner.visible { display: block; }
+
+    /* Remaining Options Carousel */
+    .remaining-section { display: none; margin-top: 12px; }
+    .remaining-section.visible { display: block; }
+    .carousel-track { display: flex; gap: 12px; overflow-x: auto; scroll-behavior: smooth; padding: 8px 4px 12px; scrollbar-width: thin; scrollbar-color: #38bdf8 #1e293b; }
+    .carousel-card { min-width: 205px; flex: 1 0 205px; background: #1e293b; border-radius: 16px; padding: 14px; border: 2px solid #334155; cursor: pointer; transition: 0.3s; opacity: 0.78; text-align: center; }
+    .carousel-card.lit { opacity: 1; border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.65); transform: scale(1.02); }
+
+    /* Chamber & LEDs */
     .chamber-box { text-align: center; padding: 28px 18px; background: #0f172a; border-radius: 20px; border: 2px solid #334155; }
     .led-ring { width: 150px; height: 150px; margin: 14px auto 18px; border-radius: 50%; border: 6px dashed #38bdf8; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.9) 70%); animation: rotateChamber 3.5s linear infinite, ledFlash 0.6s infinite alternate; }
     .chamber-food { font-size: 3.6rem; animation: counterRotate 3.5s linear infinite; }
     @keyframes rotateChamber { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     @keyframes counterRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
     @keyframes ledFlash { 0% { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56,189,248,0.4); } 50% { border-color: #facc15; box-shadow: 0 0 35px rgba(250,204,21,0.85); } 100% { border-color: #34d399; box-shadow: 0 0 25px rgba(52,211,153,0.75); } }
+
     .reveal-chamber { border-radius: 18px; padding: 24px 18px; margin-bottom: 16px; text-align: center; transition: 0.4s; }
     .reveal-chamber.green-glow { background: rgba(6, 78, 59, 0.45); border: 3px solid #10b981; box-shadow: 0 0 30px rgba(16, 185, 129, 0.55); }
     .reveal-chamber.amber-glow { background: rgba(120, 53, 15, 0.45); border: 3px solid #f59e0b; box-shadow: 0 0 30px rgba(245, 158, 11, 0.55); }
-    .carousel-track { display: flex; gap: 12px; overflow-x: auto; scroll-behavior: smooth; padding: 8px 4px 12px; scrollbar-width: thin; scrollbar-color: #38bdf8 #1e293b; }
-    .carousel-card { min-width: 220px; flex: 1 0 220px; background: #1e293b; border-radius: 16px; padding: 14px; border: 2px solid #334155; cursor: pointer; transition: 0.3s; opacity: 0.75; text-align: center; }
-    .carousel-card.lit { opacity: 1; border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.65); transform: scale(1.02); }
-    .btn-override { display: block; width: 100%; margin: 14px 0; padding: 18px 16px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65); animation: overrideGlow 2s infinite alternate; }
-    .override-title { display: block; font-size: 1.45rem; font-weight: 900; letter-spacing: 1.5px; }
-    .override-sub { display: block; font-size: 0.92rem; font-weight: 600; color: #fef08a; margin: 3px 0 6px; }
-    .override-cta { display: inline-block; background: #090d16; color: #fde047; padding: 6px 16px; border-radius: 999px; font-size: 1rem; font-weight: 800; }
-    @keyframes overrideGlow { 0% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.55); } 100% { box-shadow: 0 0 34px rgba(253, 224, 71, 0.95); } }
-    .override-banner { display: none; background: #422006; border: 2px solid #facc15; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; text-align: center; }
-    .override-banner.visible { display: block; }
+
     button.action { display: block; width: 100%; padding: 14px 18px; border: none; border-radius: 14px; font-size: 1.02rem; font-weight: 700; cursor: pointer; margin-top: 10px; text-align: center; }
     .btn-primary { background: #38bdf8; color: #090d16; }
     .btn-ghost { background: transparent; border: 1px solid #334155; color: #cbd5e1; }
@@ -70,18 +91,47 @@
     <button class="action btn-primary" id="start-btn" onclick="startScanner()">📷 Activate QR Card Scanner</button>
   </div>
 
-  <!-- STEP 2 & 3: CHALLENGE & CHOOSE -->
+  <!-- STEP 2 & 3: CHALLENGE, AI SUGGESTION & HUMAN OVERRIDE -->
   <div id="screen-challenge" class="screen">
-    <span class="stage-pill">Step 2 • Challenge</span>
+    <span class="stage-pill">Step 2 • Challenge & AI Suggestion</span>
     <div class="card challenge">
       <div style="font-size:0.85rem; color:#38bdf8; font-weight:700;" id="c-card-id"></div>
       <h2 style="margin:4px 0 6px; font-size:1.3rem;" id="c-trait"></h2>
       <p style="margin:0; font-size:0.94rem; color:#cbd5e1;" id="c-desc"></p>
       <span class="tag" id="c-marker"></span>
     </div>
-    <span class="stage-pill" style="background:#059669;">Step 3 • Choose</span>
-    <h3 style="margin:4px 0 6px; font-size:1.05rem;">Select a suitable food using the 6 food model buttons:</h3>
-    <div class="food-grid" id="food-models-grid"></div>
+
+    <!-- Primary Single Food Suggestion -->
+    <div class="ai-suggestion-box">
+      <div class="ai-sug-left">
+        <div class="ai-sug-icon" id="ai-sug-icon">🐟</div>
+        <div>
+          <div style="font-size:0.78rem; font-weight:800; color:#34d399; text-transform:uppercase;">Simulated AI Suggestion</div>
+          <div style="font-size:1.2rem; font-weight:800; color:#f8fafc; margin:2px 0;" id="ai-sug-name">Salmon</div>
+          <div style="font-size:0.86rem; color:#cbd5e1;" id="ai-sug-benefit"></div>
+        </div>
+      </div>
+      <button class="btn-accept-ai" id="btn-accept-ai">Test This Food →</button>
+    </div>
+
+    <!-- Illuminated Human Override Button -->
+    <button class="btn-override" onclick="triggerHumanOverride()">
+      <span class="override-title">HUMAN OVERRIDE</span>
+      <span class="override-sub">AI recommends. Humans decide.</span>
+      <span class="override-cta">CHANGE MY FOOD!</span>
+    </button>
+
+    <!-- Dynamic Override Prompt -->
+    <div id="override-banner" class="override-banner">
+      <div id="override-question" style="font-size:1.05rem; font-weight:800; color:#fde047; margin-bottom:3px;"></div>
+      <div id="override-affirmation" style="font-size:0.9rem; color:#fef9c3;"></div>
+    </div>
+
+    <!-- Remaining 5 Food Options (Revealed on Human Override) -->
+    <div id="remaining-section" class="remaining-section">
+      <span class="stage-pill" style="background:#7c3aed;">Step 3 • Choose From Remaining Options</span>
+      <div id="remaining-carousel" class="carousel-track"></div>
+    </div>
   </div>
 
   <!-- STEP 4: ANALYZE -->
@@ -103,27 +153,8 @@
       <h2 style="margin:0 0 8px; font-size:1.4rem;" id="reveal-status"></h2>
       <p style="margin:0; font-size:0.98rem; line-height:1.5; color:#f8fafc;" id="reveal-reason"></p>
     </div>
-    <button class="action btn-primary" onclick="goToHumanDecision()">Continue to Step 6: Human Decision →</button>
-    <button class="action btn-ghost" onclick="backToChallenge()">← Test Another Food Model</button>
-  </div>
-
-  <!-- STEP 6: HUMAN DECISION -->
-  <div id="screen-decision" class="screen">
-    <span class="stage-pill" style="background:#7c3aed;">Step 6 • Human Decision</span>
-    <p style="margin:4px 0 8px; font-size:0.94rem; color:#cbd5e1;">
-      Accept the simulated AI recommendation or press Human Override to choose an alternative:
-    </p>
-    <button class="btn-override" onclick="triggerHumanOverride()">
-      <span class="override-title">HUMAN OVERRIDE</span>
-      <span class="override-sub">AI recommends. Humans decide.</span>
-      <span class="override-cta">CHANGE MY FOOD!</span>
-    </button>
-    <div id="override-banner" class="override-banner">
-      <div id="override-question" style="font-size:1.05rem; font-weight:800; color:#fde047; margin-bottom:3px;"></div>
-      <div id="override-affirmation" style="font-size:0.9rem; color:#fef9c3;"></div>
-    </div>
-    <div id="decision-carousel" class="carousel-track"></div>
-    <button class="action btn-ghost" onclick="backToChallenge()">← Back to Food Models</button>
+    <button class="action btn-primary" onclick="confirmFinalSelection()">Confirm Final Selection →</button>
+    <button class="action btn-ghost" onclick="backToChallenge()">← Choose Another Food Option</button>
   </div>
 
   <!-- FINAL CONFIRMATION -->
@@ -305,8 +336,10 @@ let videoStream = null;
 let scanLoop = null;
 let currentCardCode = "GENOME001";
 let currentCard = GENETIC_CARDS.GENOME001;
-let carouselIndex = 0;
+let remainingFoods = [];
+let remainingIndex = 0;
 let overrideUsed = false;
+let chosenFood = null;
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -374,8 +407,8 @@ async function startScanner() {
       if (nativeDetector) {
         try {
           const codes = await nativeDetector.detect(video);
-          if (codes.length > 0 && codes.rawValue) {
-            handleScannedText(codes.rawValue, status);
+          if (codes.length > 0 && codes[0].rawValue) {
+            handleScannedText(codes[0].rawValue, status);
           }
         } catch (e) {}
       } else if (typeof jsQR === "undefined") {
@@ -404,30 +437,90 @@ function loadChallenge(code) {
   currentCard = GENETIC_CARDS[code];
   if (!currentCard) return;
 
+  overrideUsed = false;
+  document.getElementById("override-banner").classList.remove("visible");
+  document.getElementById("remaining-section").classList.remove("visible");
+
   document.getElementById("c-card-id").textContent = "IDENTITY CARD: " + code;
   document.getElementById("c-trait").textContent = currentCard.trait;
   document.getElementById("c-desc").textContent = currentCard.desc;
   document.getElementById("c-marker").textContent = "Genetic Marker: " + currentCard.marker;
 
-  const grid = document.getElementById("food-models-grid");
-  grid.innerHTML = "";
-  FOOD_MODELS.forEach(food => {
-    const btn = document.createElement("button");
-    btn.className = "food-model-btn";
-    btn.innerHTML = `
-      <span class="model-num">${food.num}</span>
-      <span class="model-icon">${food.icon}</span>
-      <span class="model-name">${food.name}</span>
-      <span class="model-cat">${food.category}</span>
-    `;
-    btn.onclick = () => analyzeFoodChoice(food);
-    grid.appendChild(btn);
-  });
+  // Populate single AI suggested food
+  const suggestedFood = FOOD_MODELS.find(f => f.id === currentCard.recommendedId) || FOOD_MODELS[0];
+  document.getElementById("ai-sug-icon").textContent = suggestedFood.icon;
+  document.getElementById("ai-sug-name").textContent = suggestedFood.name + " (" + suggestedFood.category + ")";
+  document.getElementById("ai-sug-benefit").textContent = suggestedFood.benefit;
+  document.getElementById("btn-accept-ai").onclick = () => {
+    overrideUsed = false;
+    analyzeFoodChoice(suggestedFood);
+  };
+
+  // Prepare remaining 5 food options for Human Override
+  remainingFoods = FOOD_MODELS.filter(f => f.id !== suggestedFood.id);
+  remainingIndex = 0;
 
   showScreen("screen-challenge");
 }
 
+function triggerHumanOverride() {
+  overrideUsed = true;
+  const section = document.getElementById("remaining-section");
+  const banner = document.getElementById("override-banner");
+
+  document.getElementById("override-question").textContent = "Would you like an alternative?";
+  document.getElementById("override-affirmation").textContent = "Your choice matters! AI provides guidance, but humans make the final decision.";
+  banner.classList.add("visible");
+
+  if (!section.classList.contains("visible")) {
+    section.classList.add("visible");
+    remainingIndex = 0;
+  } else {
+    remainingIndex = (remainingIndex + 1) % remainingFoods.length;
+  }
+
+  renderRemainingCarousel();
+
+  setTimeout(() => {
+    const activeCard = document.getElementById("rem-card-" + remainingIndex);
+    if (activeCard) {
+      activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    }
+  }, 100);
+}
+
+function renderRemainingCarousel() {
+  const track = document.getElementById("remaining-carousel");
+  track.innerHTML = "";
+
+  remainingFoods.forEach((food, idx) => {
+    const isSuitable = !currentCard.unsuitable.includes(food.id);
+    const dot = isSuitable ? "🟢" : "🟠";
+
+    const div = document.createElement("div");
+    div.className = "carousel-card" + (idx === remainingIndex ? " lit" : "");
+    div.id = "rem-card-" + idx;
+
+    div.innerHTML = `
+      <div style="font-size:2.4rem; margin-bottom:6px;">${food.icon}</div>
+      <div style="font-size:0.76rem; color:#38bdf8; font-weight:700;">${dot} ${food.category}</div>
+      <strong style="color:#f8fafc; font-size:1.08rem; display:block; margin:4px 0;">${food.name}</strong>
+      <p style="margin:0 0 10px; font-size:0.84rem; color:#cbd5e1; line-height:1.35;">${food.benefit}</p>
+      <div style="background:#334155; color:#f8fafc; padding:6px 10px; border-radius:8px; font-size:0.82rem; font-weight:700;">
+        Test ${food.name} →
+      </div>
+    `;
+
+    div.onclick = () => {
+      overrideUsed = true;
+      analyzeFoodChoice(food);
+    };
+    track.appendChild(div);
+  });
+}
+
 function analyzeFoodChoice(food) {
+  chosenFood = food;
   document.getElementById("analyzing-icon").textContent = food.icon;
   document.getElementById("analyzing-label").textContent = "Rotating " + food.name + " (" + food.category + ") into chamber...";
   showScreen("screen-analyze");
@@ -462,72 +555,11 @@ function revealEvaluation(selectedFood) {
   showScreen("screen-reveal");
 }
 
-function goToHumanDecision() {
-  overrideUsed = false;
-  document.getElementById("override-banner").classList.remove("visible");
-
-  const recIndex = FOOD_MODELS.findIndex(f => f.id === currentCard.recommendedId);
-  carouselIndex = recIndex >= 0 ? recIndex : 0;
-
-  renderDecisionCarousel();
-  showScreen("screen-decision");
-
-  setTimeout(() => {
-    const activeCard = document.getElementById("dec-card-" + carouselIndex);
-    if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }, 150);
-}
-
-function renderDecisionCarousel() {
-  const track = document.getElementById("decision-carousel");
-  track.innerHTML = "";
-
-  FOOD_MODELS.forEach((food, idx) => {
-    const isSuitable = !currentCard.unsuitable.includes(food.id);
-    const dot = isSuitable ? "🟢" : "🟠";
-
-    const div = document.createElement("div");
-    div.className = "carousel-card" + (idx === carouselIndex ? " lit" : "");
-    div.id = "dec-card-" + idx;
-
-    div.innerHTML = `
-      <div style="font-size:2.4rem; margin-bottom:6px;">${food.icon}</div>
-      <div style="font-size:0.76rem; color:#38bdf8; font-weight:700;">${dot} ${food.category}</div>
-      <strong style="color:#f8fafc; font-size:1.08rem; display:block; margin:4px 0;">${food.name}</strong>
-      <p style="margin:0 0 10px; font-size:0.84rem; color:#cbd5e1; line-height:1.35;">${food.benefit}</p>
-      <div style="background:#334155; color:#f8fafc; padding:6px 10px; border-radius:8px; font-size:0.82rem; font-weight:700;">
-        Confirm ${food.name} →
-      </div>
-    `;
-
-    div.onclick = () => confirmFinalDecision(food, overrideUsed);
-    track.appendChild(div);
-  });
-}
-
-function triggerHumanOverride() {
-  overrideUsed = true;
-  carouselIndex = (carouselIndex + 1) % FOOD_MODELS.length;
-
-  document.querySelectorAll(".carousel-card").forEach((card, idx) => {
-    card.classList.toggle("lit", idx === carouselIndex);
-  });
-
-  const activeCard = document.getElementById("dec-card-" + carouselIndex);
-  if (activeCard) {
-    activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }
-
-  const banner = document.getElementById("override-banner");
-  document.getElementById("override-question").textContent = "Would you like an alternative?";
-  document.getElementById("override-affirmation").textContent = "Your choice matters! AI provides guidance, but humans make the final decision.";
-  banner.classList.add("visible");
-}
-
-function confirmFinalDecision(food, wasOverridden) {
-  document.getElementById("done-icon").textContent = food.icon;
-  document.getElementById("done-headline").textContent = wasOverridden ? "Human Decision Confirmed!" : "Selection Confirmed!";
-  document.getElementById("done-food").textContent = food.name + " (" + food.category + ")";
+function confirmFinalSelection() {
+  if (!chosenFood) return;
+  document.getElementById("done-icon").textContent = chosenFood.icon;
+  document.getElementById("done-headline").textContent = overrideUsed ? "Human Decision Confirmed!" : "Selection Confirmed!";
+  document.getElementById("done-food").textContent = chosenFood.name + " (" + chosenFood.category + ")";
   showScreen("screen-done");
 }
 
