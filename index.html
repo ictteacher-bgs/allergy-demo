@@ -29,7 +29,7 @@
     .opt-left { display: flex; align-items: center; }
     .btn-ghost { background: transparent; border: 1px solid #334155; color: #cbd5e1; }
     .carousel-track { display: flex; gap: 14px; overflow-x: auto; scroll-behavior: smooth; padding: 8px 4px 14px; scrollbar-width: thin; scrollbar-color: #38bdf8 #1e293b; }
-    .carousel-card { min-width: 270px; flex: 1 0 270px; background: #1e293b; border-radius: 16px; padding: 16px; border: 2px solid #334155; cursor: pointer; transition: all 0.35s ease; opacity: 0.72; }
+    .carousel-card { min-width: 250px; flex: 1 0 250px; background: #1e293b; border-radius: 16px; padding: 16px; border: 2px solid #334155; cursor: pointer; transition: all 0.35s ease; opacity: 0.72; }
     .carousel-card:hover { opacity: 1; border-color: #34d399; }
     .carousel-card.lit { opacity: 1; border-color: #facc15; box-shadow: 0 0 26px rgba(250, 204, 21, 0.65), inset 0 0 14px rgba(250, 204, 21, 0.18); transform: scale(1.02); }
     .btn-override { display: block; width: 100%; margin: 18px 0 14px; padding: 20px 18px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65), 0 0 50px rgba(234, 88, 12, 0.35); animation: overrideGlow 2s infinite alternate; transition: transform 0.15s ease; }
@@ -136,7 +136,16 @@
     </div>
   </div>
 </div>
-<script>
+  <script>
+const EXTRA_FOODS = [
+  { title: "Milk", category: "Dairy", image: "milk.jpg", benefit: "Rich source of calcium, vitamin D, and complete dairy protein." },
+  { title: "Salmon", category: "Omega-3", image: "salmon.jpg", benefit: "Packed with heart-healthy EPA and DHA omega-3 fatty acids." },
+  { title: "Eggs", category: "Protein", image: "eggs.jpg", benefit: "High-quality complete protein with essential amino acids and choline." },
+  { title: "Broccoli", category: "Vegetables", image: "broccoli.jpg", benefit: "Cruciferous vegetable rich in vitamins C, K, and protective sulforaphane." },
+  { title: "Berries", category: "Antioxidants", image: "berries.jpg", benefit: "Loaded with cellular antioxidants, polyphenols, and natural fiber." },
+  { title: "Whole grains", category: "Fiber", image: "whole-grains.jpg", benefit: "Provides sustained energy and digestive-supporting dietary fiber." }
+];
+
 const DB = {
   GENOME001: { gene: "MCM6 / LCT", trait: "Lactose Intolerance Sensitivity", desc: "Reduced lactase enzyme makes digesting regular dairy difficult.", options: [
     { name: "Whole Dairy Milk", image: "milk.jpg", issue: "High lactose triggers bloating.", swaps: [
@@ -314,13 +323,8 @@ function openHealthySwaps(i) {
   banner.classList.remove("visible");
 
   carouselItems = [
-    ...choice.swaps.map(s => ({ ...s, isOverrideAlt: false })),
-    {
-      title: choice.name + " (Original Choice)",
-      image: choice.image,
-      benefit: "Human Override Alternative: Enjoy your original favorite in mindful moderation.",
-      isOverrideAlt: true
-    }
+    ...choice.swaps.map(s => ({ ...s, category: "Recommended Swap", isOverrideAlt: false })),
+    ...EXTRA_FOODS.map(f => ({ ...f, isOverrideAlt: true }))
   ];
 
   activeCarouselIndex = 0;
@@ -337,16 +341,15 @@ function renderCarousel() {
     div.className = "carousel-card" + (idx === activeCarouselIndex ? " lit" : "");
     div.id = "carousel-item-" + idx;
 
-    const badgeText = item.isOverrideAlt ? "👤 Human Alternative" : "🤖 AI Recommended";
-    const badgeColor = item.isOverrideAlt ? "#f59e0b" : "#10b981";
     const titleColor = item.isOverrideAlt ? "#fde047" : "#34d399";
+    const categoryTag = item.category
+      ? `<span style="display:inline-block; font-size:0.75rem; background:#334155; color:#38bdf8; padding:3px 9px; border-radius:999px; font-weight:700; margin-bottom:6px;">${item.category}</span>`
+      : "";
 
     div.innerHTML = `
       <img src="${item.image}" class="swap-img" onerror="this.style.display='none'" />
-      <div style="margin-bottom:6px;">
-        <span style="font-size:0.75rem; background:${badgeColor}; color:#090d16; padding:3px 9px; border-radius:999px; font-weight:800;">${badgeText}</span>
-      </div>
-      <strong style="color:${titleColor}; font-size:1.05rem; display:block; margin-bottom:4px;">${item.title}</strong>
+      ${categoryTag}
+      <strong style="color:${titleColor}; font-size:1.08rem; display:block; margin-bottom:4px;">${item.title}</strong>
       <p style="margin:0 0 10px; font-size:0.88rem; color:#cbd5e1;">${item.benefit}</p>
       <div style="text-align:right;">
         <span style="font-size:0.82rem; background:#334155; color:#f8fafc; padding:5px 12px; border-radius:8px; font-weight:700;">Select This Food →</span>
@@ -401,3 +404,4 @@ window.addEventListener("load", () => {
 </script>
 </body>
 </html>
+
