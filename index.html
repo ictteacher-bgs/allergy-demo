@@ -3,395 +3,199 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GENOME 360" />
-  <title>GENOME 360 — Genetic Nutrition Station</title>
+  <title>GENOME 360</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; }
-    .app { width: 100%; max-width: 680px; background: #111827; border: 1px solid #1f2937; border-radius: 24px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,0.6); }
-
-    .header { text-align: center; margin-bottom: 22px; }
-    .header img.logo { width: 96px; height: 96px; object-fit: cover; border-radius: 20px; margin-bottom: 10px; border: 2px solid #38bdf8; }
-    .header h1 { margin: 0; font-size: 1.8rem; color: #38bdf8; letter-spacing: 0.5px; }
-    .header p { margin: 6px 0 0; font-size: 0.98rem; color: #94a3b8; }
-
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; padding: 20px; }
+    .app { width: 100%; max-width: 680px; background: #111827; border: 1px solid #1f2937; border-radius: 24px; padding: 24px; }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header img.logo { width: 90px; height: 90px; object-fit: cover; border-radius: 18px; margin-bottom: 8px; border: 2px solid #38bdf8; }
+    .header h1 { margin: 0; font-size: 1.7rem; color: #38bdf8; }
+    .header p { margin: 4px 0 0; font-size: 0.95rem; color: #94a3b8; }
     .screen { display: none; }
     .screen.active { display: block; }
-
-    .card { background: #1e293b; border-radius: 18px; padding: 20px; margin-bottom: 18px; border: 1px solid #334155; }
+    .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
     .card.trait { border-left: 6px solid #f59e0b; }
     .card.healthy { border-left: 6px solid #10b981; background: #064e3b28; }
-    .badge { display: inline-block; background: #0284c7; color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; }
-    .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; }
-
-    .food-img { width: 60px; height: 60px; object-fit: cover; border-radius: 12px; margin-right: 14px; background: #0f172a; flex-shrink: 0; }
-    .swap-img { width: 100%; height: 170px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: #0f172a; }
-
-    button.action { display: block; width: 100%; padding: 15px 18px; border: none; border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 10px; text-align: center; transition: 0.15s; }
+    .badge { display: inline-block; background: #0284c7; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; }
+    .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 8px; }
+    .food-img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; margin-right: 12px; flex-shrink: 0; }
+    .swap-img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+    button.action { display: block; width: 100%; padding: 14px 16px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 10px; text-align: center; }
     .btn-primary { background: #38bdf8; color: #090d16; }
-    .btn-primary:active { transform: scale(0.99); background: #7dd3fc; }
     .btn-option { background: #1e293b; color: #f8fafc; border: 1px solid #334155; text-align: left; display: flex; align-items: center; justify-content: space-between; }
-    .btn-option:active { border-color: #38bdf8; background: #263348; }
     .opt-left { display: flex; align-items: center; }
     .btn-ghost { background: transparent; border: 1px solid #334155; color: #cbd5e1; }
-
-    .ipad-guide { background: #0f172a; border: 2px dashed #38bdf8; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 20px; }
-    .ipad-guide h2 { margin: 0 0 8px; font-size: 1.2rem; color: #f8fafc; }
-    .ipad-guide p { margin: 0; font-size: 0.92rem; color: #cbd5e1; line-height: 1.5; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-    .disclaimer { font-size: 0.76rem; color: #64748b; text-align: center; margin-top: 22px; line-height: 1.4; }
+    .ipad-guide { background: #0f172a; border: 2px dashed #38bdf8; border-radius: 14px; padding: 16px; text-align: center; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
   </style>
 </head>
 <body>
-
 <div class="app">
   <div class="header">
-    <img src="logo.png" alt="GENOME 360 Logo" class="logo" onerror="this.style.display='none'" />
+    <img src="logo.png" alt="Logo" class="logo" onerror="this.style.display='none'" />
     <h1>🧬 GENOME 360</h1>
     <p>Personalized Genetic Nutrition Station</p>
   </div>
-
-  <!-- SCREEN 1: HOME / READY SCREEN -->
   <div id="screen-home" class="screen active">
     <div class="ipad-guide">
-      <h2>📷 Ready to Scan Physical QR Code</h2>
-      <p>
-        Open your <strong>iPad or iPhone Camera</strong>, point it at a physical <strong>GENOME QR Card</strong>, and tap the yellow link banner that appears on screen.
-      </p>
+      <h2 style="margin:0 0 6px; font-size:1.15rem;">📷 Ready to Scan Physical QR Code</h2>
+      <p style="margin:0; font-size:0.9rem; color:#cbd5e1;">Point your <strong>iPad or iPhone Camera</strong> at a QR card and tap the yellow link banner.</p>
     </div>
-
-    <div style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 10px; font-weight: 600;">Quick Select (For testing without a QR card):</div>
+    <div style="font-size:0.88rem; color:#94a3b8; margin-bottom:8px; font-weight:600;">Quick Select:</div>
     <div class="grid-2" id="profile-list"></div>
   </div>
-
-  <!-- SCREEN 2: GENETIC PROFILE & FOOD OPTIONS -->
   <div id="screen-profile" class="screen">
     <div class="card trait">
-      <span class="badge" id="p-id">GENOME001</span>
-      <h2 style="margin: 4px 0; font-size: 1.3rem;" id="p-trait">Trait Name</h2>
-      <p style="margin: 8px 0 0; font-size: 0.95rem; color: #cbd5e1; line-height: 1.5;" id="p-desc"></p>
-      <span class="tag" id="p-gene">Gene Marker</span>
+      <span class="badge" id="p-id"></span>
+      <h2 style="margin:4px 0; font-size:1.25rem;" id="p-trait"></h2>
+      <p style="margin:6px 0 0; font-size:0.92rem; color:#cbd5e1;" id="p-desc"></p>
+      <span class="tag" id="p-gene"></span>
     </div>
-
-    <h3 style="font-size: 1.02rem; margin: 20px 0 10px; color: #e2e8f0;">Step 1: Tap a food or drink you normally choose</h3>
+    <h3 style="font-size:1rem; margin:16px 0 8px;">Step 1: Tap a food or drink you normally choose</h3>
     <div id="options-container"></div>
-
     <button class="action btn-ghost" onclick="goHome()">🔄 Done / Scan Next QR Card</button>
   </div>
-
-  <!-- SCREEN 3: HEALTHIER OPTIONS -->
   <div id="screen-healthy" class="screen">
     <div class="card">
-      <div style="font-size: 0.85rem; color: #94a3b8;">Your Selected Choice:</div>
-      <div style="font-size: 1.15rem; font-weight: 700; color: #f87171; margin-top: 4px;" id="selected-choice"></div>
-      <div style="font-size: 0.9rem; color: #cbd5e1; margin-top: 4px;" id="selected-warning"></div>
+      <div style="font-size:0.82rem; color:#94a3b8;">Your Selected Choice:</div>
+      <div style="font-size:1.1rem; font-weight:700; color:#f87171; margin-top:4px;" id="selected-choice"></div>
+      <div style="font-size:0.88rem; color:#cbd5e1; margin-top:4px;" id="selected-warning"></div>
     </div>
-
-    <h3 style="font-size: 1.02rem; margin: 20px 0 10px; color: #34d399;">Step 2: Healthier Options Matched to Your DNA</h3>
+    <h3 style="font-size:1rem; margin:16px 0 8px; color:#34d399;">Step 2: Healthier Options Matched to Your DNA</h3>
     <div id="healthy-container"></div>
-
     <button class="action btn-primary" onclick="backToChoices()">← Pick Another Food Option</button>
     <button class="action btn-ghost" onclick="goHome()">🔄 Finish & Ready for Next Person</button>
   </div>
-
-  <div class="disclaimer">
-    Educational & interactive prototype. Genetic traits and food recommendations are simulated for demonstration purposes.
-  </div>
 </div>
-
 <script>
-  const GENOME_DB = {
-    "GENOME001": {
-      gene: "MCM6 / LCT Variant",
-      trait: "Lactose Intolerance Sensitivity",
-      desc: "Reduced lactase enzyme production makes digesting regular dairy difficult, leading to bloating or discomfort.",
-      options: [
-        {
-          name: "Whole Dairy Milk",
-          image: "milk.jpg",
-          issue: "High lactose content triggers digestive discomfort.",
-          swaps: [
-            { title: "Lactose-Free Milk", image: "lactose-free-milk.jpg", benefit: "Identical protein and calcium with lactase enzyme pre-added." },
-            { title: "Unsweetened Almond Milk", image: "almond-milk.jpg", benefit: "100% plant-based, zero lactose, and low calorie." }
-          ]
-        },
-        {
-          name: "Creamy Dairy Ice Cream",
-          image: "ice-cream.jpg",
-          issue: "Concentrated milk sugars and heavy dairy fat.",
-          swaps: [
-            { title: "Coconut Milk Gelato", image: "coconut-gelato.jpg", benefit: "Rich creamy texture without dairy lactose." },
-            { title: "Frozen Berry Sorbet", image: "berry-sorbet.jpg", benefit: "Dairy-free, naturally sweet, and packed with antioxidants." }
-          ]
-        }
-      ]
-    },
-    "GENOME002": {
-      gene: "CYP1A2 Slow Metabolizer",
-      trait: "Slow Caffeine Clearance",
-      desc: "Your body breaks down caffeine slowly, increasing the risk of jitters, anxiety, and disrupted sleep.",
-      options: [
-        {
-          name: "Double Shot Espresso",
-          image: "espresso.jpg",
-          issue: "High caffeine load stays active in your system for hours.",
-          swaps: [
-            { title: "Matcha Green Tea", image: "matcha.jpg", benefit: "Gentle caffeine paired with L-theanine for calm focus." },
-            { title: "Swiss-Water Decaf Latte", image: "decaf-latte.jpg", benefit: "Full coffee flavor with 99.9% caffeine removed." }
-          ]
-        },
-        {
-          name: "Caffeinated Energy Drink",
-          image: "energy-drink.jpg",
-          issue: "Combines synthetic caffeine with excess sugar.",
-          swaps: [
-            { title: "Sparkling Lemon Electrolyte Water", image: "lemon-water.jpg", benefit: "Restores energy through hydration and minerals." },
-            { title: "Iced Hibiscus & Mint Tea", image: "hibiscus-tea.jpg", benefit: "Naturally caffeine-free and refreshing." }
-          ]
-        }
-      ]
-    },
-    "GENOME003": {
-      gene: "ACE / AGT Sensitivity",
-      trait: "High Sodium Blood Pressure Sensitivity",
-      desc: "Higher sensitivity to dietary sodium can cause water retention and elevated blood pressure.",
-      options: [
-        {
-          name: "Salted Potato Chips",
-          image: "chips.jpg",
-          issue: "High refined sodium and saturated oils.",
-          swaps: [
-            { title: "Unsalted Air-Popped Popcorn with Herbs", image: "popcorn.jpg", benefit: "Whole-grain fiber seasoned with rosemary and garlic." },
-            { title: "Baked Kale Chips with Lemon", image: "kale-chips.jpg", benefit: "Rich in potassium, which naturally balances sodium." }
-          ]
-        },
-        {
-          name: "Instant Noodle Cup",
-          image: "noodles.jpg",
-          issue: "Contains over 60% of daily sodium limit in one serving.",
-          swaps: [
-            { title: "Low-Sodium Bone Broth with Rice Noodles", image: "rice-noodles.jpg", benefit: "Cuts sodium by 70% while adding clean protein." },
-            { title: "Fresh Veggie & Herb Spring Rolls", image: "spring-rolls.jpg", benefit: "Crisp, hydrating vegetables with light ginger dip." }
-          ]
-        }
-      ]
-    },
-    "GENOME004": {
-      gene: "TCF7L2 Glycemic Variant",
-      trait: "Elevated Glycemic & Sugar Sensitivity",
-      desc: "Refined carbohydrates and sugars cause sharper blood glucose spikes and rapid energy crashes.",
-      options: [
-        {
-          name: "White Bread & Sweet Jam",
-          image: "white-bread.jpg",
-          issue: "Fast-digesting starches trigger rapid insulin spikes.",
-swaps: [
-{ title: "Sprouted Whole-Grain Toast with Avocado", image: "avocado-toast.jpg", benefit: "High fiber and healthy fats slow glucose absorption." },
-{ title: "Chia Seed Berry Pudding", image: "chia-pudding.jpg", benefit: "Omega-3s and soluble fiber keep blood sugar steady." }
-]
-},
-{
-name: "Sugary Cola Soda",
-image: "soda.jpg",
-issue: "Liquid sugar absorbs instantly with zero fiber.",
-swaps: [
-{ title: "Sparkling Water with Fresh Lime", image: "lime-water.jpg", benefit: "Zero sugar and zero glycemic impact." },
-{ title: "Unsweetened Cinnamon Iced Rooibos", image: "rooibos-tea.jpg", benefit: "Cinnamon naturally supports healthy insulin response." }
-]
-}
-]
-},
-"GENOME005": {
-gene: "FTO / APOA2 Variant",
-trait: "Saturated Fat Sensitivity",
-desc: "Higher intake of saturated animal fats is linked to stronger cholesterol and weight gain responses.",
-options: [
-{
-name: "Double Cheeseburger & Fries",
-image: "burger.jpg",
-issue: "Heavy saturated fat and trans-fat load.",
-swaps: [
-{ title: "Grilled Salmon & Avocado Bowl", image: "salmon-bowl.jpg", benefit: "Rich in heart-healthy omega-3 unsaturated fats." },
-{ title: "Grilled Chicken Wrap with Hummus", image: "chicken-wrap.jpg", benefit: "Lean protein paired with olive-oil-based tahini." }
-]
-},
-{
-name: "Butter Croissant Pastry",
-image: "croissant.jpg",
-issue: "High refined flour layered with saturated butterfat.",
-swaps: [
-{ title: "Oatmeal with Walnuts & Blueberries", image: "oatmeal.jpg", benefit: "Beta-glucan fiber actively lowers LDL cholesterol." },
-{ title: "Greek Yogurt Parfait with Pumpkin Seeds", image: "yogurt-parfait.jpg", benefit: "High protein with nutrient-dense plant fats." }
-]
-}
-]
-},
-"GENOME006": {
-gene: "HLA-DQ2 / DQ8 Marker",
-trait: "Gluten & Wheat Sensitivity",
-desc: "Genetic predisposition to gluten sensitivity can trigger gut inflammation and fatigue after eating wheat.",
-options: [
-{
-name: "Traditional Wheat Pasta",
-image: "pasta.jpg",
-issue: "Contains gluten proteins that irritate sensitive digestion.",
-swaps: [
-{ title: "Red Lentil or Chickpea Pasta", image: "lentil-pasta.jpg", benefit: "100% gluten-free with double the plant protein and fiber." },
-{ title: "Zucchini Noodles with Basil Pesto", image: "zoodles.jpg", benefit: "Light, anti-inflammatory, and completely grain-free." }
-]
-},
-{
-name: "Flour Tortilla Burrito",
-image: "burrito.jpg",
-issue: "Refined wheat gluten causes bloating.",
-swaps: [
-{ title: "Corn Tortilla Tacos", image: "corn-tacos.jpg", benefit: "Naturally gluten-free whole corn masa." },
-{ title: "Quinoa & Black Bean Burrito Bowl", image: "quinoa-bowl.jpg", benefit: "Complete plant protein using gluten-free quinoa." }
-]
-}
-]
-},
-"GENOME007": {
-gene: "MTHFR C677T Variant",
-trait: "Reduced Folate Conversion",
-desc: "Lower efficiency converting synthetic folic acid into active methylfolate; thrives on natural leafy greens.",
-options: [
-{
-name: "Processed White Cereal",
-image: "cereal.jpg",
-issue: "Relies on synthetic folic acid and added sugars.",
-swaps: [
-{ title: "Spinach, Egg & Avocado Scramble", image: "spinach-eggs.jpg", benefit: "Loaded with natural bioactive folate and B12." },
-{ title: "Lentil & Kale Power Salad", image: "kale-salad.jpg", benefit: "One cup of lentils provides 90% of natural daily folate." }
-]
-}
-]
-},
-"GENOME008": {
-gene: "VDR / GC Variant",
-trait: "Vitamin D Absorption Efficiency",
-desc: "Reduced vitamin D receptor efficiency requires consistent dietary vitamin D3 and magnesium intake.",
-options: [
-{
-name: "Plain White Rice Bowl",
-image: "white-rice.jpg",
-issue: "Low in fat-soluble vitamins and micronutrients.",
-swaps: [
-{ title: "Wild Salmon & UV-Mushrooms over Brown Rice", image: "salmon-rice.jpg", benefit: "Top natural food sources of Vitamin D." },
-{ title: "Fortified Oat Yogurt with Almonds", image: "oat-yogurt.jpg", benefit: "Combines Vitamin D with magnesium for better absorption." }
-]
-}
-]
-},
-"GENOME009": {
-gene: "FADS1 Conversion Variant",
-trait: "Omega-3 Conversion Sensitivity",
-desc: "Lower ability to convert plant ALA into active EPA/DHA; benefits directly from marine or algae omega-3s.",
-options: [
-{
-name: "Fried Vegetable Oil Snacks",
-image: "fried-snacks.jpg",
-issue: "High omega-6 oils compete with omega-3 absorption.",
-swaps: [
-{ title: "Baked Sardines or Mackerel on Crackers", image: "sardines.jpg", benefit: "Direct bioavailable EPA and DHA omega-3 fatty acids." },
-{ title: "Algae-Oil Smoothie with Berries", image: "berry-smoothie.jpg", benefit: "Plant-based direct DHA/EPA source without fish." }
-]
-}
-]
-},
-"GENOME010": {
-gene: "SOD2 Antioxidant Variant",
-trait: "Oxidative Stress & Recovery Need",
-desc: "Higher cellular oxidative stress during exercise or busy days; benefits from polyphenol-rich foods.",
-options: [
-{
-name: "Processed Deli Meat Sandwich",
-image: "deli-sandwich.jpg",
-issue: "Nitrates and preservatives increase oxidative stress.",
-swaps: [
-{ title: "Turmeric Roasted Chickpea & Pomegranate Bowl", image: "chickpea-bowl.jpg", benefit: "Packed with cellular antioxidants and anti-inflammatory polyphenols." },
-{ title: "Dark Chocolate (85%) & Mixed Berries", image: "dark-chocolate.jpg", benefit: "Rich in flavanols that protect cells from free radicals." }
-]
-}
-]
-}
+const DB = {
+  GENOME001: { gene: "MCM6 / LCT", trait: "Lactose Intolerance Sensitivity", desc: "Reduced lactase enzyme makes digesting regular dairy difficult.", options: [
+    { name: "Whole Dairy Milk", image: "milk.jpg", issue: "High lactose triggers bloating.", swaps: [
+      { title: "Lactose-Free Milk", image: "lactose-free-milk.jpg", benefit: "Same protein & calcium without lactose." },
+      { title: "Unsweetened Almond Milk", image: "almond-milk.jpg", benefit: "Plant-based, zero lactose, low calorie." }
+    ]},
+    { name: "Creamy Dairy Ice Cream", image: "ice-cream.jpg", issue: "Concentrated milk sugars & dairy fat.", swaps: [
+      { title: "Coconut Milk Gelato", image: "coconut-gelato.jpg", benefit: "Creamy texture without dairy lactose." },
+      { title: "Frozen Berry Sorbet", image: "berry-sorbet.jpg", benefit: "Dairy-free and rich in antioxidants." }
+    ]}
+  ]},
+  GENOME002: { gene: "CYP1A2", trait: "Slow Caffeine Clearance", desc: "Caffeine breaks down slowly, raising risk of jitters and poor sleep.", options: [
+    { name: "Double Shot Espresso", image: "espresso.jpg", issue: "High caffeine stays active for hours.", swaps: [
+      { title: "Matcha Green Tea", image: "matcha.jpg", benefit: "Gentle caffeine with L-theanine for calm focus." },
+      { title: "Swiss-Water Decaf Latte", image: "decaf-latte.jpg", benefit: "Full coffee flavor with 99.9% caffeine removed." }
+    ]},
+    { name: "Caffeinated Energy Drink", image: "energy-drink.jpg", issue: "Synthetic caffeine plus excess sugar.", swaps: [
+      { title: "Sparkling Lemon Electrolyte Water", image: "lemon-water.jpg", benefit: "Restores energy via hydration & minerals." },
+      { title: "Iced Hibiscus & Mint Tea", image: "hibiscus-tea.jpg", benefit: "Naturally caffeine-free and refreshing." }
+    ]}
+  ]},
+  GENOME003: { gene: "ACE / AGT", trait: "High Sodium Sensitivity", desc: "Higher sensitivity to sodium can cause water retention and higher blood pressure.", options: [
+    { name: "Salted Potato Chips", image: "chips.jpg", issue: "High refined sodium and saturated oils.", swaps: [
+      { title: "Unsalted Herb Popcorn", image: "popcorn.jpg", benefit: "Whole-grain fiber seasoned with rosemary & garlic." },
+      { title: "Baked Kale Chips", image: "kale-chips.jpg", benefit: "Rich in potassium to naturally balance sodium." }
+    ]}
+  ]},
+  GENOME004: { gene: "TCF7L2", trait: "Elevated Sugar Sensitivity", desc: "Refined carbs and sugars cause sharper blood glucose spikes.", options: [
+    { name: "White Bread & Sweet Jam", image: "white-bread.jpg", issue: "Fast starches trigger rapid insulin spikes.", swaps: [
+      { title: "Whole-Grain Toast with Avocado", image: "avocado-toast.jpg", benefit: "Fiber and healthy fats slow glucose absorption." },
+      { title: "Chia Seed Berry Pudding", image: "chia-pudding.jpg", benefit: "Soluble fiber keeps blood sugar steady." }
+    ]}
+  ]},
+  GENOME005: { gene: "FTO / APOA2", trait: "Saturated Fat Sensitivity", desc: "Higher saturated fat intake links to stronger cholesterol responses.", options: [
+    { name: "Double Cheeseburger & Fries", image: "burger.jpg", issue: "Heavy saturated fat load.", swaps: [
+      { title: "Grilled Salmon & Avocado Bowl", image: "salmon-bowl.jpg", benefit: "Rich in heart-healthy omega-3 unsaturated fats." },
+      { title: "Grilled Chicken & Hummus Wrap", image: "chicken-wrap.jpg", benefit: "Lean protein paired with olive-oil tahini." }
+    ]}
+  ]},
+  GENOME006: { gene: "HLA-DQ2 / DQ8", trait: "Gluten & Wheat Sensitivity", desc: "Gluten sensitivity can trigger gut inflammation and fatigue after wheat.", options: [
+    { name: "Traditional Wheat Pasta", image: "pasta.jpg", issue: "Contains gluten proteins that irritate digestion.", swaps: [
+      { title: "Red Lentil or Chickpea Pasta", image: "lentil-pasta.jpg", benefit: "100% gluten-free with high plant protein." },
+      { title: "Zucchini Noodles with Pesto", image: "zoodles.jpg", benefit: "Light, anti-inflammatory, and grain-free." }
+    ]}
+  ]},
+  GENOME007: { gene: "MTHFR C677T", trait: "Reduced Folate Conversion", desc: "Lower efficiency converting synthetic folic acid; thrives on leafy greens.", options: [
+    { name: "Processed White Cereal", image: "cereal.jpg", issue: "Relies on synthetic folic acid and added sugar.", swaps: [
+      { title: "Spinach, Egg & Avocado Scramble", image: "spinach-eggs.jpg", benefit: "Loaded with natural bioactive folate." },
+      { title: "Lentil & Kale Power Salad", image: "kale-salad.jpg", benefit: "Provides 90% of natural daily folate." }
+    ]}
+  ]},
+  GENOME008: { gene: "VDR / GC", trait: "Vitamin D Absorption Efficiency", desc: "Reduced vitamin D receptor efficiency requires steady dietary vitamin D3.", options: [
+    { name: "Plain White Rice Bowl", image: "white-rice.jpg", issue: "Low in fat-soluble vitamins.", swaps: [
+      { title: "Wild Salmon & Mushrooms over Brown Rice", image: "salmon-rice.jpg", benefit: "Top natural food sources of Vitamin D." },
+      { title: "Fortified Oat Yogurt with Almonds", image: "oat-yogurt.jpg", benefit: "Combines Vitamin D with magnesium." }
+    ]}
+  ]},
+  GENOME009: { gene: "FADS1", trait: "Omega-3 Conversion Sensitivity", desc: "Lower ability to convert plant ALA into EPA/DHA; benefits from marine omega-3s.", options: [
+    { name: "Fried Vegetable Oil Snacks", image: "fried-snacks.jpg", issue: "High omega-6 oils compete with omega-3s.", swaps: [
+      { title: "Baked Sardines on Whole Crackers", image: "sardines.jpg", benefit: "Direct bioavailable EPA and DHA omega-3s." },
+      { title: "Algae-Oil Berry Smoothie", image: "berry-smoothie.jpg", benefit: "Plant-based direct DHA/EPA source." }
+    ]}
+  ]},
+  GENOME010: { gene: "SOD2", trait: "Oxidative Stress & Recovery", desc: "Higher cellular oxidative stress; benefits from polyphenol-rich foods.", options: [
+    { name: "Processed Deli Meat Sandwich", image: "deli-sandwich.jpg", issue: "Preservatives increase oxidative stress.", swaps: [
+      { title: "Turmeric Chickpea & Pomegranate Bowl", image: "chickpea-bowl.jpg", benefit: "Packed with cellular antioxidants." },
+      { title: "Dark Chocolate (85%) & Berries", image: "dark-chocolate.jpg", benefit: "Rich in protective flavanols." }
+    ]}
+  ]}
 };
+
 let activeProfile = null;
 function showScreen(id) {
-document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-document.getElementById(id).classList.add("active");
-window.scrollTo({ top: 0, behavior: "smooth" });
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
 }
-  window.addEventListener("load", () => {
-    renderProfileList();
-
-    const fullUrl = decodeURIComponent(window.location.href).toUpperCase();
-    const match = fullUrl.match(/GENOME\d+/);
-    const code = match ? match.at(0) : "";
-
-    if (code && GENOME_DB[code]) {
-      openProfile(code);
-    }
+window.addEventListener("load", () => {
+  const list = document.getElementById("profile-list");
+  Object.keys(DB).forEach(code => {
+    const btn = document.createElement("button");
+    btn.className = "action btn-option";
+    btn.style.marginTop = "0";
+    btn.innerHTML = `<div><strong>${code}</strong><br/><span style="font-size:0.8rem; color:#94a3b8;">${DB[code].trait}</span></div><span>→</span>`;
+    btn.onclick = () => openProfile(code);
+    list.appendChild(btn);
   });
-
-function renderProfileList() {
-const list = document.getElementById("profile-list");
-list.innerHTML = "";
-Object.keys(GENOME_DB).forEach(code => {
-const btn = document.createElement("button");
-btn.className = "action btn-option";
-btn.style.marginTop = "0";
-btn.innerHTML = <div><strong>${code}</strong><br/><span style="font-size:0.8rem; color:#94a3b8;">${GENOME_DB[code].trait}</span></div><span>→</span>;
-btn.onclick = () => openProfile(code);
-list.appendChild(btn);
+  const url = decodeURIComponent(window.location.href).toUpperCase();
+  const found = Object.keys(DB).find(code => url.includes(code));
+  if (found) openProfile(found);
 });
-}
 function openProfile(code) {
-const profile = GENOME_DB[code];
-activeProfile = { id: code, ...profile };
-document.getElementById("p-id").textContent = code;
-document.getElementById("p-trait").textContent = profile.trait;
-document.getElementById("p-desc").textContent = profile.desc;
-document.getElementById("p-gene").textContent = "Marker: " + profile.gene;
-const container = document.getElementById("options-container");
-container.innerHTML = "";
-profile.options.forEach((opt, idx) => {
-const btn = document.createElement("button");
-btn.className = "action btn-option";
-btn.innerHTML = <div class="opt-left"> <img src="${opt.image}" alt="${opt.name}" class="food-img" onerror="this.style.display='none'" /> <span>${opt.name}</span> </div> <span>→</span>;
-btn.onclick = () => openHealthySwaps(idx);
-container.appendChild(btn);
-});
-showScreen("screen-profile");
+  const p = DB[code];
+  activeProfile = p;
+  document.getElementById("p-id").textContent = code;
+  document.getElementById("p-trait").textContent = p.trait;
+  document.getElementById("p-desc").textContent = p.desc;
+  document.getElementById("p-gene").textContent = "Marker: " + p.gene;
+  const box = document.getElementById("options-container");
+  box.innerHTML = "";
+  p.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "action btn-option";
+    btn.innerHTML = `<div class="opt-left"><img src="${opt.image}" class="food-img" onerror="this.style.display='none'" /><span>${opt.name}</span></div><span>→</span>`;
+    btn.onclick = () => openHealthySwaps(i);
+    box.appendChild(btn);
+  });
+  showScreen("screen-profile");
 }
-function openHealthySwaps(optIndex) {
-const choice = activeProfile.options[optIndex];
-document.getElementById("selected-choice").textContent = "❌ " + choice.name;
-document.getElementById("selected-warning").textContent = choice.issue;
-const healthyContainer = document.getElementById("healthy-container");
-healthyContainer.innerHTML = "";
-choice.swaps.forEach(swap => {
-const card = document.createElement("div");
-card.className = "card healthy";
-card.innerHTML = `
-
-✅ ${swap.title}
-${swap.benefit}
-`;
-healthyContainer.appendChild(card);
-});
-showScreen("screen-healthy");
+function openHealthySwaps(i) {
+  const choice = activeProfile.options[i];
+  document.getElementById("selected-choice").textContent = "❌ " + choice.name;
+  document.getElementById("selected-warning").textContent = choice.issue;
+  const box = document.getElementById("healthy-container");
+  box.innerHTML = "";
+  choice.swaps.forEach(s => {
+    const div = document.createElement("div");
+    div.className = "card healthy";
+    div.innerHTML = `<img src="${s.image}" class="swap-img" onerror="this.style.display='none'" /><div style="font-weight:700; color:#34d399; font-size:1.05rem;">✅ ${s.title}</div><p style="margin:6px 0 0; font-size:0.9rem; color:#cbd5e1;">${s.benefit}</p>`;
+    box.appendChild(div);
+  });
+  showScreen("screen-healthy");
 }
-function backToChoices() {
-showScreen("screen-profile");
-}
+function backToChoices() { showScreen("screen-profile"); }
 function goHome() {
-window.history.replaceState({}, document.title, window.location.pathname);
-showScreen("screen-home");
+  window.history.replaceState({}, document.title, window.location.pathname);
+  showScreen("screen-home");
 }
-  </script>
+</script>
 </body>
 </html>
