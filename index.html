@@ -19,8 +19,6 @@
     .status { text-align: center; font-size: 0.92rem; color: #94a3b8; margin-bottom: 12px; }
     .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
     .card.trait { border-left: 6px solid #f59e0b; }
-    .card.healthy { border-left: 6px solid #10b981; background: #064e3b28; cursor: pointer; transition: 0.2s; }
-    .card.healthy:hover, .card.healthy:active { border-color: #34d399; background: #064e3b55; transform: scale(1.01); }
     .badge { display: inline-block; background: #0284c7; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; }
     .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 8px; }
     .food-img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; margin-right: 12px; flex-shrink: 0; }
@@ -30,6 +28,19 @@
     .btn-option { background: #1e293b; color: #f8fafc; border: 1px solid #334155; text-align: left; display: flex; align-items: center; justify-content: space-between; }
     .opt-left { display: flex; align-items: center; }
     .btn-ghost { background: transparent; border: 1px solid #334155; color: #cbd5e1; }
+    .carousel-track { display: flex; gap: 14px; overflow-x: auto; scroll-behavior: smooth; padding: 8px 4px 14px; scrollbar-width: thin; scrollbar-color: #38bdf8 #1e293b; }
+    .carousel-card { min-width: 270px; flex: 1 0 270px; background: #1e293b; border-radius: 16px; padding: 16px; border: 2px solid #334155; cursor: pointer; transition: all 0.35s ease; opacity: 0.72; }
+    .carousel-card:hover { opacity: 1; border-color: #34d399; }
+    .carousel-card.lit { opacity: 1; border-color: #facc15; box-shadow: 0 0 26px rgba(250, 204, 21, 0.65), inset 0 0 14px rgba(250, 204, 21, 0.18); transform: scale(1.02); }
+    .btn-override { display: block; width: 100%; margin: 18px 0 14px; padding: 20px 18px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65), 0 0 50px rgba(234, 88, 12, 0.35); animation: overrideGlow 2s infinite alternate; transition: transform 0.15s ease; }
+    .btn-override:active { transform: scale(0.98); }
+    .override-title { display: block; font-size: 1.55rem; font-weight: 900; letter-spacing: 1.5px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
+    .override-sub { display: block; font-size: 0.95rem; font-weight: 600; color: #fef08a; margin: 4px 0 8px; }
+    .override-cta { display: inline-block; background: #090d16; color: #fde047; padding: 7px 18px; border-radius: 999px; font-size: 1.05rem; font-weight: 800; letter-spacing: 0.5px; }
+    @keyframes overrideGlow { 0% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.55), 0 0 32px rgba(234, 88, 12, 0.25); } 100% { box-shadow: 0 0 34px rgba(253, 224, 71, 0.95), 0 0 64px rgba(245, 158, 11, 0.65); } }
+    .override-banner { display: none; background: #422006; border: 2px solid #facc15; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; text-align: center; animation: fadeIn 0.3s ease; }
+    .override-banner.visible { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
     .video-box { text-align: center; padding: 30px 16px; background: #0f172a; border-radius: 18px; border: 1px solid #1e293b; }
     .video-player { width: 100%; max-height: 240px; border-radius: 14px; margin-bottom: 14px; object-fit: cover; }
     .pulse-icon { font-size: 4rem; display: inline-block; animation: pulse 1.2s infinite ease-in-out; margin-bottom: 12px; }
@@ -84,8 +95,21 @@
       <div style="font-size:1.1rem; font-weight:700; color:#f87171; margin-top:4px;" id="selected-choice"></div>
       <div style="font-size:0.88rem; color:#cbd5e1; margin-top:4px;" id="selected-warning"></div>
     </div>
-    <h3 style="font-size:1rem; margin:16px 0 8px; color:#34d399;">Step 2: Tap a Healthier Option to Prepare</h3>
-    <div id="healthy-container"></div>
+
+    <button class="btn-override" onclick="triggerHumanOverride()">
+      <span class="override-title">HUMAN OVERRIDE</span>
+      <span class="override-sub">AI recommends. Humans decide.</span>
+      <span class="override-cta">CHANGE MY FOOD!</span>
+    </button>
+
+    <div id="override-banner" class="override-banner">
+      <div id="override-question" style="font-size:1.1rem; font-weight:800; color:#fde047; margin-bottom:4px;"></div>
+      <div id="override-affirmation" style="font-size:0.92rem; color:#fef9c3; line-height:1.4;"></div>
+    </div>
+
+    <h3 style="font-size:1rem; margin:12px 0 8px; color:#34d399;">Step 2: Tap a Food Option in the Carousel to Prepare</h3>
+    <div id="healthy-carousel" class="carousel-track"></div>
+
     <button class="action btn-ghost" onclick="backToChoices()">← Pick Another Food Option</button>
   </div>
 
@@ -95,7 +119,7 @@
         <source src="preparing.mp4" type="video/mp4" />
       </video>
       <div class="pulse-icon">👨‍🍳</div>
-      <h2 style="margin:0 0 6px; color:#34d399;">Preparing Your Healthy Meal...</h2>
+      <h2 style="margin:0 0 6px; color:#34d399;">Preparing Your Meal...</h2>
       <p style="margin:0; color:#94a3b8; font-size:0.92rem;" id="prep-item-name"></p>
       <div class="progress-bar"><div class="progress-fill green"></div></div>
     </div>
@@ -104,7 +128,7 @@
   <div id="screen-done" class="screen">
     <div class="thank-you-box">
       <div style="font-size:3.5rem; margin-bottom:10px;">✅🥗</div>
-      <h2 style="margin:0 0 8px; color:#34d399; font-size:1.45rem;">Healthy Choice!</h2>
+      <h2 id="final-headline" style="margin:0 0 8px; color:#34d399; font-size:1.45rem;">Healthy Choice!</h2>
       <p style="margin:0 0 12px; font-size:1.1rem; font-weight:700; color:#f8fafc;" id="final-meal-title"></p>
       <p style="margin:0; font-size:1rem; color:#cbd5e1; line-height:1.5;">
         Your food is being prepared.<br/><strong>Thank you!</strong>
@@ -112,8 +136,7 @@
     </div>
   </div>
 </div>
-
-  <script>
+<script>
 const DB = {
   GENOME001: { gene: "MCM6 / LCT", trait: "Lactose Intolerance Sensitivity", desc: "Reduced lactase enzyme makes digesting regular dairy difficult.", options: [
     { name: "Whole Dairy Milk", image: "milk.jpg", issue: "High lactose triggers bloating.", swaps: [
@@ -184,9 +207,11 @@ const DB = {
     ]}
   ]}
 };
-    let videoStream = null;
+let videoStream = null;
 let scanLoop = null;
 let activeProfile = null;
+let carouselItems = [];
+let activeCarouselIndex = 0;
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -219,7 +244,7 @@ async function startScanner() {
 
     scanLoop = setInterval(() => {
       if (typeof jsQR === "undefined") {
-        status.textContent = "Error: jsQR.js not loaded. Check exact filename 'jsQR.js' in GitHub.";
+        status.textContent = "Error: jsQR.js not loaded. Check exact filename 'jsQR.js'.";
         return;
       }
       if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
@@ -285,22 +310,77 @@ function openHealthySwaps(i) {
   document.getElementById("selected-choice").textContent = "❌ " + choice.name;
   document.getElementById("selected-warning").textContent = choice.issue;
 
-  const box = document.getElementById("healthy-container");
-  box.innerHTML = "";
-  choice.swaps.forEach(s => {
-    const div = document.createElement("div");
-    div.className = "card healthy";
-    div.innerHTML = `<img src="${s.image}" class="swap-img" onerror="this.style.display='none'" /><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="color:#34d399; font-size:1.05rem;">✅ ${s.title}</strong><span style="font-size:0.82rem; background:#10b981; color:#090d16; padding:4px 10px; border-radius:8px; font-weight:700;">Select →</span></div><p style="margin:6px 0 0; font-size:0.9rem; color:#cbd5e1;">${s.benefit}</p>`;
-    div.onclick = () => selectHealthyMeal(s.title);
-    box.appendChild(div);
-  });
+  const banner = document.getElementById("override-banner");
+  banner.classList.remove("visible");
+
+  carouselItems = [
+    ...choice.swaps.map(s => ({ ...s, isOverrideAlt: false })),
+    {
+      title: choice.name + " (Original Choice)",
+      image: choice.image,
+      benefit: "Human Override Alternative: Enjoy your original favorite in mindful moderation.",
+      isOverrideAlt: true
+    }
+  ];
+
+  activeCarouselIndex = 0;
+  renderCarousel();
   showScreen("screen-healthy");
 }
 
-function selectHealthyMeal(mealTitle) {
+function renderCarousel() {
+  const track = document.getElementById("healthy-carousel");
+  track.innerHTML = "";
+
+  carouselItems.forEach((item, idx) => {
+    const div = document.createElement("div");
+    div.className = "carousel-card" + (idx === activeCarouselIndex ? " lit" : "");
+    div.id = "carousel-item-" + idx;
+
+    const badgeText = item.isOverrideAlt ? "👤 Human Alternative" : "🤖 AI Recommended";
+    const badgeColor = item.isOverrideAlt ? "#f59e0b" : "#10b981";
+    const titleColor = item.isOverrideAlt ? "#fde047" : "#34d399";
+
+    div.innerHTML = `
+      <img src="${item.image}" class="swap-img" onerror="this.style.display='none'" />
+      <div style="margin-bottom:6px;">
+        <span style="font-size:0.75rem; background:${badgeColor}; color:#090d16; padding:3px 9px; border-radius:999px; font-weight:800;">${badgeText}</span>
+      </div>
+      <strong style="color:${titleColor}; font-size:1.05rem; display:block; margin-bottom:4px;">${item.title}</strong>
+      <p style="margin:0 0 10px; font-size:0.88rem; color:#cbd5e1;">${item.benefit}</p>
+      <div style="text-align:right;">
+        <span style="font-size:0.82rem; background:#334155; color:#f8fafc; padding:5px 12px; border-radius:8px; font-weight:700;">Select This Food →</span>
+      </div>
+    `;
+
+    div.onclick = () => selectHealthyMeal(item.title, item.isOverrideAlt);
+    track.appendChild(div);
+  });
+}
+
+function triggerHumanOverride() {
+  activeCarouselIndex = (activeCarouselIndex + 1) % carouselItems.length;
+
+  document.querySelectorAll(".carousel-card").forEach((card, idx) => {
+    card.classList.toggle("lit", idx === activeCarouselIndex);
+  });
+
+  const activeCard = document.getElementById("carousel-item-" + activeCarouselIndex);
+  if (activeCard) {
+    activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }
+
+  const banner = document.getElementById("override-banner");
+  document.getElementById("override-question").textContent = "Would you like an alternative?";
+  document.getElementById("override-affirmation").textContent = "Your choice matters! AI provides guidance, but humans make the final decision.";
+  banner.classList.add("visible");
+}
+
+function selectHealthyMeal(mealTitle, isOverride = false) {
   document.getElementById("prep-item-name").textContent = mealTitle;
   showScreen("screen-preparing");
   setTimeout(() => {
+    document.getElementById("final-headline").textContent = isOverride ? "Human Decision Confirmed!" : "Healthy Choice!";
     document.getElementById("final-meal-title").textContent = mealTitle;
     showScreen("screen-done");
   }, 5000);
@@ -321,4 +401,3 @@ window.addEventListener("load", () => {
 </script>
 </body>
 </html>
-
