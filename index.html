@@ -98,11 +98,10 @@
 
   <!-- SCREEN 2: ANALYZING DNA PROFILE -->
   <div id="screen-analyzing-dna" class="screen">
-    <span class="stage-pill">Step 2 • Analyzing Genetic Card</span>
+    <span class="stage-pill">Step 2 • Analyzing</span>
     <div class="chamber-box">
       <div class="pulse-icon">🧬</div>
       <h2 style="margin:0 0 6px; color:#38bdf8;">Analyzing Your Genetic Information...</h2>
-      <p style="margin:0; color:#94a3b8; font-size:0.92rem;" id="dna-scan-label">Decoding DNA markers & nutritional sensitivities</p>
       <div class="progress-bar"><div class="progress-fill" id="dna-progress"></div></div>
     </div>
   </div>
@@ -471,13 +470,12 @@ function stopScanner() {
   }
 }
 
-// SCREEN 2: Analyzing Genetic Card
+// SCREEN 2: Analyzing Genetic Information
 function startDnaAnalysis(code) {
   currentCardCode = code;
   currentCard = GENETIC_CARDS[code];
   if (!currentCard) return;
 
-  document.getElementById("dna-scan-label").textContent = "Decoding " + code + " (" + currentCard.marker + ")...";
   restartProgressBar("dna-progress");
   showScreen("screen-analyzing-dna");
 
