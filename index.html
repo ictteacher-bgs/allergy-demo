@@ -2,46 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GENOME 360 — QR Nutrition Scanner</title>
-  <script src="https://unpkg.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GENOME 360" />
+  <title>GENOME 360 — Genetic Nutrition Station</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; padding: 16px; }
-    .app { width: 100%; max-width: 500px; background: #111827; border: 1px solid #1f2937; border-radius: 20px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; }
+    .app { width: 100%; max-width: 680px; background: #111827; border: 1px solid #1f2937; border-radius: 24px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,0.6); }
 
-    .header { text-align: center; margin-bottom: 18px; }
-    .header img.logo { width: 90px; height: 90px; object-fit: cover; border-radius: 16px; margin-bottom: 8px; border: 2px solid #38bdf8; }
-    .header h1 { margin: 0; font-size: 1.5rem; color: #38bdf8; }
-    .header p { margin: 4px 0 0; font-size: 0.85rem; color: #94a3b8; }
+    .header { text-align: center; margin-bottom: 22px; }
+    .header img.logo { width: 96px; height: 96px; object-fit: cover; border-radius: 20px; margin-bottom: 10px; border: 2px solid #38bdf8; }
+    .header h1 { margin: 0; font-size: 1.8rem; color: #38bdf8; letter-spacing: 0.5px; }
+    .header p { margin: 6px 0 0; font-size: 0.98rem; color: #94a3b8; }
 
     .screen { display: none; }
     .screen.active { display: block; }
 
-    #reader { width: 100%; min-height: 260px; border-radius: 14px; overflow: hidden; background: #000; border: 2px solid #1e293b; margin-bottom: 14px; }
+    .card { background: #1e293b; border-radius: 18px; padding: 20px; margin-bottom: 18px; border: 1px solid #334155; }
+    .card.trait { border-left: 6px solid #f59e0b; }
+    .card.healthy { border-left: 6px solid #10b981; background: #064e3b28; }
+    .badge { display: inline-block; background: #0284c7; color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; }
+    .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 10px; }
 
-    select { width: 100%; padding: 10px; border-radius: 10px; background: #1e293b; color: #f8fafc; border: 1px solid #334155; margin-bottom: 10px; font-size: 0.9rem; }
+    .food-img { width: 60px; height: 60px; object-fit: cover; border-radius: 12px; margin-right: 14px; background: #0f172a; flex-shrink: 0; }
+    .swap-img { width: 100%; height: 170px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: #0f172a; }
 
-    .card { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
-    .card.trait { border-left: 5px solid #f59e0b; }
-    .card.healthy { border-left: 5px solid #10b981; background: #064e3b28; }
-    .badge { display: inline-block; background: #0284c7; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-bottom: 6px; }
-    .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; margin-top: 8px; }
-
-    .food-img { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; margin-right: 12px; background: #0f172a; flex-shrink: 0; }
-    .swap-img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: #0f172a; }
-
-    button.action, label.action { display: block; width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 8px; text-align: center; transition: 0.2s; }
+    button.action { display: block; width: 100%; padding: 15px 18px; border: none; border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 10px; text-align: center; transition: 0.15s; }
     .btn-primary { background: #38bdf8; color: #090d16; }
-    .btn-primary:hover { background: #7dd3fc; }
+    .btn-primary:active { transform: scale(0.99); background: #7dd3fc; }
     .btn-option { background: #1e293b; color: #f8fafc; border: 1px solid #334155; text-align: left; display: flex; align-items: center; justify-content: space-between; }
-    .btn-option:hover { border-color: #38bdf8; background: #263348; }
+    .btn-option:active { border-color: #38bdf8; background: #263348; }
     .opt-left { display: flex; align-items: center; }
     .btn-ghost { background: transparent; border: 1px solid #334155; color: #cbd5e1; }
 
-    .status { text-align: center; font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px; line-height: 1.4; }
-    .error-msg { color: #f87171; }
-    .disclaimer { font-size: 0.72rem; color: #64748b; text-align: center; margin-top: 18px; line-height: 1.4; }
+    .ipad-guide { background: #0f172a; border: 2px dashed #38bdf8; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 20px; }
+    .ipad-guide h2 { margin: 0 0 8px; font-size: 1.2rem; color: #f8fafc; }
+    .ipad-guide p { margin: 0; font-size: 0.92rem; color: #cbd5e1; line-height: 1.5; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .disclaimer { font-size: 0.76rem; color: #64748b; text-align: center; margin-top: 22px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -50,54 +51,54 @@
   <div class="header">
     <img src="logo.png" alt="GENOME 360 Logo" class="logo" onerror="this.style.display='none'" />
     <h1>🧬 GENOME 360</h1>
-    <p>Scan QR Code • Genetic Insights • Healthier Swaps</p>
+    <p>Personalized Genetic Nutrition Station</p>
   </div>
 
-  <!-- SCREEN 1: CAMERA SCANNER -->
-  <div id="screen-scan" class="screen active">
-    <div id="reader"></div>
-    <select id="camera-select" style="display:none;"></select>
-    <div class="status" id="cam-status">Tap the button below to turn on your camera</div>
-    <button class="action btn-primary" id="start-btn" onclick="startScanner()">📷 Start Camera Scanner</button>
-    <button class="action btn-ghost" id="stop-btn" onclick="stopScanner()" style="display:none;">⏹️ Stop Camera</button>
+  <!-- SCREEN 1: HOME / READY SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="ipad-guide">
+      <h2>📷 Ready to Scan Physical QR Code</h2>
+      <p>
+        Open your <strong>iPad or iPhone Camera</strong>, point it at a physical <strong>GENOME QR Card</strong>, and tap the yellow link banner that appears on screen.
+      </p>
+    </div>
 
-    <!-- Backup: Upload or Take Photo of QR -->
-    <label class="action btn-ghost" for="qr-file-input">🖼️ Or Upload / Take Photo of QR</label>
-    <input type="file" id="qr-file-input" accept="image/*" style="display:none;" onchange="scanFromFile(event)" />
+    <div style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 10px; font-weight: 600;">Quick Select (For testing without a QR card):</div>
+    <div class="grid-2" id="profile-list"></div>
   </div>
 
-  <!-- SCREEN 2: GENETIC PROFILE & OPTIONS -->
+  <!-- SCREEN 2: GENETIC PROFILE & FOOD OPTIONS -->
   <div id="screen-profile" class="screen">
     <div class="card trait">
       <span class="badge" id="p-id">GENOME001</span>
-      <h2 style="margin: 4px 0; font-size: 1.15rem;" id="p-trait">Trait Name</h2>
-      <p style="margin: 6px 0 0; font-size: 0.88rem; color: #cbd5e1; line-height: 1.45;" id="p-desc"></p>
+      <h2 style="margin: 4px 0; font-size: 1.3rem;" id="p-trait">Trait Name</h2>
+      <p style="margin: 8px 0 0; font-size: 0.95rem; color: #cbd5e1; line-height: 1.5;" id="p-desc"></p>
       <span class="tag" id="p-gene">Gene Marker</span>
     </div>
 
-    <h3 style="font-size: 0.95rem; margin: 16px 0 8px; color: #e2e8f0;">Step 1: Choose an option you want to eat</h3>
+    <h3 style="font-size: 1.02rem; margin: 20px 0 10px; color: #e2e8f0;">Step 1: Tap a food or drink you normally choose</h3>
     <div id="options-container"></div>
 
-    <button class="action btn-ghost" onclick="resetToScan()">📷 Scan Another QR Code</button>
+    <button class="action btn-ghost" onclick="goHome()">🔄 Done / Scan Next QR Card</button>
   </div>
 
   <!-- SCREEN 3: HEALTHIER OPTIONS -->
   <div id="screen-healthy" class="screen">
     <div class="card">
-      <div style="font-size: 0.8rem; color: #94a3b8;">Your Selected Option:</div>
-      <div style="font-size: 1.05rem; font-weight: 700; color: #f87171; margin-top: 2px;" id="selected-choice"></div>
-      <div style="font-size: 0.82rem; color: #cbd5e1; margin-top: 4px;" id="selected-warning"></div>
+      <div style="font-size: 0.85rem; color: #94a3b8;">Your Selected Choice:</div>
+      <div style="font-size: 1.15rem; font-weight: 700; color: #f87171; margin-top: 4px;" id="selected-choice"></div>
+      <div style="font-size: 0.9rem; color: #cbd5e1; margin-top: 4px;" id="selected-warning"></div>
     </div>
 
-    <h3 style="font-size: 0.95rem; margin: 16px 0 8px; color: #34d399;">Step 2: Healthier Genetic-Matched Alternatives</h3>
+    <h3 style="font-size: 1.02rem; margin: 20px 0 10px; color: #34d399;">Step 2: Healthier Options Matched to Your DNA</h3>
     <div id="healthy-container"></div>
 
-    <button class="action btn-primary" onclick="backToChoices()">Choose a Different Option</button>
-    <button class="action btn-ghost" onclick="resetToScan()">📷 Scan New QR Code</button>
+    <button class="action btn-primary" onclick="backToChoices()">← Pick Another Food Option</button>
+    <button class="action btn-ghost" onclick="goHome()">🔄 Finish & Ready for Next Person</button>
   </div>
 
   <div class="disclaimer">
-    Educational & interactive demonstration. Genetic traits and food recommendations are simulated for display purposes.
+    Educational & interactive prototype. Genetic traits and food recommendations are simulated for demonstration purposes.
   </div>
 </div>
 
@@ -186,8 +187,8 @@
         {
           name: "White Bread & Sweet Jam",
           image: "white-bread.jpg",
-          issue: "Fast-digesting starches trigger rapid insulin spikes.",
-          swaps: [
+issue: "Fast-digesting starches trigger rapid insulin spikes.",
+swaps: [
 { title: "Sprouted Whole-Grain Toast with Avocado", image: "avocado-toast.jpg", benefit: "High fiber and healthy fats slow glucose absorption." },
 { title: "Chia Seed Berry Pudding", image: "chia-pudding.jpg", benefit: "Omega-3s and soluble fiber keep blood sugar steady." }
 ]
@@ -318,117 +319,31 @@ swaps: [
 ]
 }
 };
-let html5QrCode = null;
 let activeProfile = null;
 function showScreen(id) {
 document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
 document.getElementById(id).classList.add("active");
+window.scrollTo({ top: 0, behavior: "smooth" });
 }
-function handleDecodedText(decodedText) {
-const clean = decodedText.trim().toUpperCase();
-const match = clean.match(/GENOME\d+/);
-const code = match ? match[0] : clean;
-if (GENOME_DB[code]) {
-stopScanner();
-openProfile(code);
-} else {
-const status = document.getElementById("cam-status");
-status.classList.add("error-msg");
-status.textContent = Scanned "${decodedText}" — Not a valid GENOME001–GENOME010 code.;
+window.addEventListener("load", () => {
+renderProfileList();
+const fullUrl = window.location.href.toUpperCase();
+const match = fullUrl.match(/GENOME\d+/);
+if (match && GENOME_DB[match[0]]) {
+openProfile(match[0]);
 }
-}
-async function startScanner() {
-const startBtn = document.getElementById("start-btn");
-const stopBtn = document.getElementById("stop-btn");
-const status = document.getElementById("cam-status");
-const camSelect = document.getElementById("camera-select");
-if (typeof Html5Qrcode === "undefined") {
-status.classList.add("error-msg");
-status.textContent = "Scanner library failed to load. Check your internet connection and refresh.";
-return;
-}
-status.classList.remove("error-msg");
-status.textContent = "Requesting camera access...";
-startBtn.style.display = "none";
-try {
-const devices = await Html5Qrcode.getCameras();
-if (!devices || devices.length === 0) {
-throw new Error("No camera found on this device.");
-}
-// Prefer back camera on phones if available, otherwise first camera
-let defaultCamId = devices[0].id;
-const backCam = devices.find(d => d.label.toLowerCase().includes("back") || d.label.toLowerCase().includes("rear"));
-if (backCam) defaultCamId = backCam.id;
-if (devices.length > 1) {
-camSelect.innerHTML = "";
-devices.forEach((dev, i) => {
-const opt = document.createElement("option");
-opt.value = dev.id;
-opt.textContent = dev.label || Camera ${i + 1};
-if (dev.id === defaultCamId) opt.selected = true;
-camSelect.appendChild(opt);
 });
-camSelect.style.display = "block";
-camSelect.onchange = async () => {
-await stopScanner();
-startScannerWithId(camSelect.value);
-};
-}
-const selectedId = camSelect.value || defaultCamId;
-await startScannerWithId(selectedId);
-} catch (err) {
-startBtn.style.display = "block";
-stopBtn.style.display = "none";
-status.classList.add("error-msg");
-status.textContent = Camera error: ${err.message || err}. Make sure you are on HTTPS (GitHub Pages) and allow camera access.;
-}
-}
-async function startScannerWithId(cameraId) {
-const startBtn = document.getElementById("start-btn");
-const stopBtn = document.getElementById("stop-btn");
-const status = document.getElementById("cam-status");
-if (!html5QrCode) {
-html5QrCode = new Html5Qrcode("reader");
-}
-await html5QrCode.start(
-cameraId,
-{ fps: 10, qrbox: { width: 220, height: 220 } },
-(decodedText) => handleDecodedText(decodedText),
-() => {}
-);
-startBtn.style.display = "none";
-stopBtn.style.display = "block";
-status.classList.remove("error-msg");
-status.textContent = "Point your camera at a QR code to scan";
-}
-async function stopScanner() {
-const startBtn = document.getElementById("start-btn");
-const stopBtn = document.getElementById("stop-btn");
-startBtn.style.display = "block";
-stopBtn.style.display = "none";
-if (html5QrCode && html5QrCode.isScanning) {
-try {
-await html5QrCode.stop();
-} catch (e) {}
-}
-}
-async function scanFromFile(event) {
-const file = event.target.files[0];
-if (!file) return;
-const status = document.getElementById("cam-status");
-status.classList.remove("error-msg");
-status.textContent = "Reading QR code from image...";
-try {
-await stopScanner();
-if (!html5QrCode) {
-html5QrCode = new Html5Qrcode("reader");
-}
-const decodedText = await html5QrCode.scanFile(file, true);
-handleDecodedText(decodedText);
-} catch (err) {
-status.classList.add("error-msg");
-status.textContent = "Could not detect a QR code in that image. Try a clearer photo.";
-}
+function renderProfileList() {
+const list = document.getElementById("profile-list");
+list.innerHTML = "";
+Object.keys(GENOME_DB).forEach(code => {
+const btn = document.createElement("button");
+btn.className = "action btn-option";
+btn.style.marginTop = "0";
+btn.innerHTML = <div><strong>${code}</strong><br/><span style="font-size:0.8rem; color:#94a3b8;">${GENOME_DB[code].trait}</span></div><span>→</span>;
+btn.onclick = () => openProfile(code);
+list.appendChild(btn);
+});
 }
 function openProfile(code) {
 const profile = GENOME_DB[code];
@@ -469,7 +384,8 @@ showScreen("screen-healthy");
 function backToChoices() {
 showScreen("screen-profile");
 }
-function resetToScan() {
-showScreen("screen-scan");
-document.getElementById("cam-status").textContent = "Tap the button below to turn on your camera";
+function goHome() {
+window.history.replaceState({}, document.title, window.location.pathname);
+showScreen("screen-home");
 }
+
