@@ -10,28 +10,17 @@
     body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
     .app { width: 100%; max-width: 740px; background: #111827; border: 1px solid #1f2937; border-radius: 24px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,0.65); }
     .header { text-align: center; margin-bottom: 18px; cursor: pointer; }
-    .header img.logo { width: 80px; height: 80px; object-fit: cover; border-radius: 18px; margin-bottom: 8px; border: 2px solid #38bdf8; }
+    .header img.logo { width: 76px; height: 76px; object-fit: cover; border-radius: 18px; margin-bottom: 8px; border: 2px solid #38bdf8; }
     .header h1 { margin: 0; font-size: 1.7rem; color: #38bdf8; }
     .header p { margin: 4px 0 0; font-size: 0.92rem; color: #94a3b8; }
     .screen { display: none; }
     .screen.active { display: block; }
-    .stage-pill { display: inline-block; background: #0284c7; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 8px; text-transform: uppercase; }
-    #reader { width: 100%; min-height: 250px; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid #38bdf8; margin-bottom: 12px; }
+    .stage-pill { display: inline-block; background: #0284c7; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 10px; text-transform: uppercase; }
+    #reader { width: 100%; min-height: 260px; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid #38bdf8; margin-bottom: 12px; }
     .status { text-align: center; font-size: 0.92rem; color: #94a3b8; margin-bottom: 12px; }
     .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
     .card.challenge { border-left: 6px solid #38bdf8; }
     .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 8px; }
-
-    /* 10 QR Cards Grid */
-    .qr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
-    @media (min-width: 540px) { .qr-grid { grid-template-columns: repeat(5, 1fr); } }
-    .qr-card-item { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.2s; }
-    .qr-card-item:hover { border-color: #38bdf8; transform: translateY(-2px); }
-    .qr-card-item img { width: 84px; height: 84px; background: #fff; padding: 4px; border-radius: 8px; display: block; margin: 0 auto 6px; }
-    .qr-card-code { font-size: 0.78rem; font-weight: 800; color: #38bdf8; }
-    .qr-card-marker { font-size: 0.68rem; color: #94a3b8; margin-top: 2px; }
-
-    /* 6 Food Model Buttons Grid */
     .food-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
     @media (min-width: 540px) { .food-grid { grid-template-columns: repeat(3, 1fr); } }
     .food-model-btn { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 14px 10px; color: #f8fafc; cursor: pointer; text-align: center; transition: 0.2s; display: flex; flex-direction: column; align-items: center; }
@@ -40,29 +29,23 @@
     .model-icon { font-size: 2.3rem; margin-bottom: 6px; }
     .model-name { font-size: 1.02rem; font-weight: 800; }
     .model-cat { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
-
-    /* Chamber & LEDs */
     .chamber-box { text-align: center; padding: 28px 18px; background: #0f172a; border-radius: 20px; border: 2px solid #334155; }
     .led-ring { width: 150px; height: 150px; margin: 14px auto 18px; border-radius: 50%; border: 6px dashed #38bdf8; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.9) 70%); animation: rotateChamber 3.5s linear infinite, ledFlash 0.6s infinite alternate; }
     .chamber-food { font-size: 3.6rem; animation: counterRotate 3.5s linear infinite; }
     @keyframes rotateChamber { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     @keyframes counterRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
     @keyframes ledFlash { 0% { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56,189,248,0.4); } 50% { border-color: #facc15; box-shadow: 0 0 35px rgba(250,204,21,0.85); } 100% { border-color: #34d399; box-shadow: 0 0 25px rgba(52,211,153,0.75); } }
-
-    .reveal-chamber { border-radius: 18px; padding: 20px; margin-bottom: 16px; text-align: center; transition: 0.4s; }
+    .reveal-chamber { border-radius: 18px; padding: 24px 18px; margin-bottom: 16px; text-align: center; transition: 0.4s; }
     .reveal-chamber.green-glow { background: rgba(6, 78, 59, 0.45); border: 3px solid #10b981; box-shadow: 0 0 30px rgba(16, 185, 129, 0.55); }
     .reveal-chamber.amber-glow { background: rgba(120, 53, 15, 0.45); border: 3px solid #f59e0b; box-shadow: 0 0 30px rgba(245, 158, 11, 0.55); }
-
     .carousel-track { display: flex; gap: 12px; overflow-x: auto; scroll-behavior: smooth; padding: 8px 4px 12px; scrollbar-width: thin; scrollbar-color: #38bdf8 #1e293b; }
     .carousel-card { min-width: 220px; flex: 1 0 220px; background: #1e293b; border-radius: 16px; padding: 14px; border: 2px solid #334155; cursor: pointer; transition: 0.3s; opacity: 0.75; text-align: center; }
     .carousel-card.lit { opacity: 1; border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.65); transform: scale(1.02); }
-
     .btn-override { display: block; width: 100%; margin: 14px 0; padding: 18px 16px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65); animation: overrideGlow 2s infinite alternate; }
     .override-title { display: block; font-size: 1.45rem; font-weight: 900; letter-spacing: 1.5px; }
     .override-sub { display: block; font-size: 0.92rem; font-weight: 600; color: #fef08a; margin: 3px 0 6px; }
     .override-cta { display: inline-block; background: #090d16; color: #fde047; padding: 6px 16px; border-radius: 999px; font-size: 1rem; font-weight: 800; }
     @keyframes overrideGlow { 0% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.55); } 100% { box-shadow: 0 0 34px rgba(253, 224, 71, 0.95); } }
-
     .override-banner { display: none; background: #422006; border: 2px solid #facc15; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; text-align: center; }
     .override-banner.visible { display: block; }
     button.action { display: block; width: 100%; padding: 14px 18px; border: none; border-radius: 14px; font-size: 1.02rem; font-weight: 700; cursor: pointer; margin-top: 10px; text-align: center; }
@@ -71,7 +54,7 @@
     .thank-you-box { text-align: center; padding: 30px 18px; background: #064e3b33; border: 2px solid #10b981; border-radius: 18px; }
   </style>
 </head>
-<body>
+  <body>
 <div class="app">
   <div class="header" onclick="resetToScanner()">
     <img src="logo.png" alt="Logo" class="logo" onerror="this.style.display='none'" />
@@ -83,9 +66,8 @@
   <div id="screen-scan" class="screen active">
     <div style="text-align:center;"><span class="stage-pill">Step 1 • Scan</span></div>
     <div id="reader"></div>
-    <div class="status" id="cam-status">Scan any of the 10 Genetic Identity QR Cards (or tap a card below to simulate)</div>
+    <div class="status" id="cam-status">Present your Genetic Identity QR Card to the scanner</div>
     <button class="action btn-primary" id="start-btn" onclick="startScanner()">📷 Activate QR Card Scanner</button>
-    <div class="qr-grid" id="qr-cards-grid"></div>
   </div>
 
   <!-- STEP 2 & 3: CHALLENGE & CHOOSE -->
@@ -113,15 +95,50 @@
     </div>
   </div>
 
-  <!-- STEP 5 & 6: REVEAL & HUMAN DECISION -->
+  <!-- STEP 5: REVEAL -->
   <div id="screen-reveal" class="screen">
-    <span class="stage-pill" id="reveal-pill">Step 5 • Reveal</span>
+    <span class="stage-pill">Step 5 • Reveal</span>
     <div id="reveal-chamber" class="reveal-chamber">
-      <div style="font-size:3rem; margin-bottom:6px;" id="reveal-icon"></div>
-      <h2 style="margin:0 0 6px; font-size:1.35rem;" id="reveal-status"></h2>
-      <p style="margin:0; font-size:0.96rem; line-height:1.45; color:#f8fafc;" id="reveal-reason"></p>
+      <div style="font-size:3.2rem; margin-bottom:8px;" id="reveal-icon"></div>
+      <h2 style="margin:0 0 8px; font-size:1.4rem;" id="reveal-status"></h2>
+      <p style="margin:0; font-size:0.98rem; line-height:1.5; color:#f8fafc;" id="reveal-reason"></p>
     </div>
+    <button class="action btn-primary" onclick="goToHumanDecision()">Continue to Step 6: Human Decision →</button>
+    <button class="action btn-ghost" onclick="backToChallenge()">← Test Another Food Model</button>
+  </div>
+
+  <!-- STEP 6: HUMAN DECISION -->
+  <div id="screen-decision" class="screen">
     <span class="stage-pill" style="background:#7c3aed;">Step 6 • Human Decision</span>
+    <p style="margin:4px 0 8px; font-size:0.94rem; color:#cbd5e1;">
+      Accept the simulated AI recommendation or press Human Override to choose an alternative:
+    </p>
+    <button class="btn-override" onclick="triggerHumanOverride()">
+      <span class="override-title">HUMAN OVERRIDE</span>
+      <span class="override-sub">AI recommends. Humans decide.</span>
+      <span class="override-cta">CHANGE MY FOOD!</span>
+    </button>
+    <div id="override-banner" class="override-banner">
+      <div id="override-question" style="font-size:1.05rem; font-weight:800; color:#fde047; margin-bottom:3px;"></div>
+      <div id="override-affirmation" style="font-size:0.9rem; color:#fef9c3;"></div>
+    </div>
+    <div id="decision-carousel" class="carousel-track"></div>
+    <button class="action btn-ghost" onclick="backToChallenge()">← Back to Food Models</button>
+  </div>
+
+  <!-- FINAL CONFIRMATION -->
+  <div id="screen-done" class="screen">
+    <div class="thank-you-box">
+      <div style="font-size:3.5rem; margin-bottom:8px;" id="done-icon">🥗</div>
+      <h2 style="margin:0 0 8px; color:#34d399; font-size:1.45rem;" id="done-headline">Final Selection Confirmed!</h2>
+      <p style="margin:0 0 10px; font-size:1.15rem; font-weight:800; color:#f8fafc;" id="done-food"></p>
+      <p style="margin:0; font-size:0.96rem; color:#cbd5e1; line-height:1.5;">
+        Your choice has been recorded at the station.<br/><strong>Thank you!</strong>
+      </p>
+      <button class="action btn-primary" style="margin-top:18px;" onclick="resetToScanner()">Scan Next Visitor Card</button>
+    </div>
+  </div>
+</div>
 <script>
 const FOOD_MODELS = [
   { id: "milk", num: 1, name: "Milk", category: "Dairy", icon: "🥛", benefit: "Rich in calcium, vitamin D, and dairy protein." },
@@ -289,34 +306,12 @@ let scanLoop = null;
 let currentCardCode = "GENOME001";
 let currentCard = GENETIC_CARDS.GENOME001;
 let carouselIndex = 0;
+let overrideUsed = false;
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   const target = document.getElementById(id);
   if (target) target.classList.add("active");
-}
-
-function renderTenQrCards() {
-  const grid = document.getElementById("qr-cards-grid");
-  if (!grid) return;
-  grid.innerHTML = "";
-  Object.keys(GENETIC_CARDS).forEach(code => {
-    const info = GENETIC_CARDS[code];
-    const qrUrl = `https://qrserver.com{encodeURIComponent(code)}`;
-    const div = document.createElement("div");
-    div.className = "qr-card-item";
-    div.title = "Tap to simulate scanning " + code;
-    div.innerHTML = `
-      <img src="${qrUrl}" alt="${code} QR" onerror="this.style.display='none'" />
-      <div class="qr-card-code">🪪 ${code}</div>
-      <div class="qr-card-marker">${info.marker}</div>
-    `;
-    div.onclick = () => {
-      stopScanner();
-      loadChallenge(code);
-    };
-    grid.appendChild(div);
-  });
 }
 
 function handleScannedText(rawText, statusEl) {
@@ -354,12 +349,9 @@ async function startScanner() {
     video.srcObject = videoStream;
     await video.play();
 
-    // Optional native BarcodeDetector fallback if jsQR.js is missing
     let nativeDetector = null;
     if ("BarcodeDetector" in window) {
-      try {
-        nativeDetector = new BarcodeDetector({ formats: ["qr_code"] });
-      } catch (e) {}
+      try { nativeDetector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) {}
     }
 
     status.textContent = "Hold genetic identity QR card 20–30 cm from camera...";
@@ -367,7 +359,6 @@ async function startScanner() {
     scanLoop = setInterval(async () => {
       if (video.readyState !== video.HAVE_ENOUGH_DATA || video.videoWidth === 0) return;
 
-      // 1. Try jsQR if loaded
       if (typeof jsQR !== "undefined") {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
@@ -380,21 +371,20 @@ async function startScanner() {
         }
       }
 
-      // 2. Fallback to browser native BarcodeDetector
       if (nativeDetector) {
         try {
           const codes = await nativeDetector.detect(video);
-          if (codes.length > 0 && codes[0].rawValue) {
-            handleScannedText(codes[0].rawValue, status);
+          if (codes.length > 0 && codes.rawValue) {
+            handleScannedText(codes.rawValue, status);
           }
         } catch (e) {}
       } else if (typeof jsQR === "undefined") {
-        status.textContent = "Error: jsQR.js not loaded. Tap any card below to test directly.";
+        status.textContent = "Error: jsQR.js not loaded. Check exact filename 'jsQR.js'.";
       }
     }, 250);
   } catch (err) {
     btn.style.display = "block";
-    status.textContent = "Camera unavailable (" + err.name + "). Tap any QR card below to simulate scan.";
+    status.textContent = "Camera error: " + err.name + " - " + err.message;
   }
 }
 
@@ -469,13 +459,18 @@ function revealEvaluation(selectedFood) {
   }
 
   reasonEl.textContent = currentCard.reasons[selectedFood.id];
+  showScreen("screen-reveal");
+}
+
+function goToHumanDecision() {
+  overrideUsed = false;
   document.getElementById("override-banner").classList.remove("visible");
 
   const recIndex = FOOD_MODELS.findIndex(f => f.id === currentCard.recommendedId);
   carouselIndex = recIndex >= 0 ? recIndex : 0;
 
   renderDecisionCarousel();
-  showScreen("screen-reveal");
+  showScreen("screen-decision");
 
   setTimeout(() => {
     const activeCard = document.getElementById("dec-card-" + carouselIndex);
@@ -505,12 +500,13 @@ function renderDecisionCarousel() {
       </div>
     `;
 
-    div.onclick = () => confirmFinalDecision(food, false);
+    div.onclick = () => confirmFinalDecision(food, overrideUsed);
     track.appendChild(div);
   });
 }
 
 function triggerHumanOverride() {
+  overrideUsed = true;
   carouselIndex = (carouselIndex + 1) % FOOD_MODELS.length;
 
   document.querySelectorAll(".carousel-card").forEach((card, idx) => {
@@ -535,18 +531,19 @@ function confirmFinalDecision(food, wasOverridden) {
   showScreen("screen-done");
 }
 
-function backToChallenge() { showScreen("screen-challenge"); }
+function backToChallenge() {
+  showScreen("screen-challenge");
+}
 
 function resetToScanner() {
   stopScanner();
   showScreen("screen-scan");
   document.getElementById("start-btn").style.display = "block";
   document.getElementById("reader").innerHTML = "";
-  document.getElementById("cam-status").textContent = "Scan any of the 10 Genetic Identity QR Cards (or tap a card below to simulate)";
+  document.getElementById("cam-status").textContent = "Present your Genetic Identity QR Card to the scanner";
 }
 
 window.addEventListener("load", () => {
-  renderTenQrCards();
   const url = decodeURIComponent(window.location.href).toUpperCase();
   const found = Object.keys(GENETIC_CARDS).find(code => url.includes(code));
   if (found) loadChallenge(found);
@@ -554,3 +551,4 @@ window.addEventListener("load", () => {
 </script>
 </body>
 </html>
+
