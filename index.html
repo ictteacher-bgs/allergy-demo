@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GENOME 360 </title>
+  <title>GENOME 360 — The Human Food Carousel</title>
   <script src="jsQR.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -26,7 +26,6 @@
     .card.challenge { border-left: 6px solid #38bdf8; }
     .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 8px; margin-right: 6px; }
 
-    /* Safety & Preferences Checkboxes */
     .filter-group { margin-bottom: 16px; }
     .filter-group h3 { margin: 0 0 8px; font-size: 0.98rem; color: #38bdf8; }
     .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
@@ -35,12 +34,10 @@
     .check-item.safety-item { border-color: #7f1d1d; }
     .check-item.safety-item input { accent-color: #ef4444; }
 
-    /* Dish Photos */
-    .dish-photo { width: 100%; height: 135px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; border: 1px solid #334155; background: #0f172a; }
-    .dish-photo-lg { width: 160px; height: 160px; object-fit: cover; border-radius: 20px; border: 3px solid #10b981; margin: 0 auto 12px; display: block; box-shadow: 0 10px 25px rgba(0,0,0,0.45); }
-    .chamber-photo { width: 138px; height: 138px; object-fit: cover; border-radius: 50%; animation: counterRotate 3.5s linear infinite; }
+    .dish-photo { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; border: 1px solid #334155; background: #0f172a; display: block; }
+    .dish-photo-lg { width: 180px; height: 180px; object-fit: cover; border-radius: 20px; border: 3px solid #10b981; margin: 0 auto 12px; display: block; box-shadow: 0 10px 25px rgba(0,0,0,0.45); }
+    .chamber-photo { width: 142px; height: 142px; object-fit: cover; border-radius: 50%; animation: counterRotate 3.5s linear infinite; display: block; }
 
-    /* Recommendations Grid (Up to 3 Eligible) */
     .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
     .rec-card { background: linear-gradient(135deg, #064e3b55 0%, #1e293b 100%); border: 2px solid #10b981; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
     .rec-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; color: #34d399; text-transform: uppercase; margin-bottom: 8px; }
@@ -49,7 +46,6 @@
     .btn-select-dish { width: 100%; background: #10b981; color: #090d16; border: none; border-radius: 10px; padding: 10px; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
     .btn-select-dish:hover { background: #34d399; }
 
-    /* Illuminated Human Choice Button */
     .btn-override { display: block; width: 100%; margin: 12px 0; padding: 16px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65); animation: overrideGlow 2s infinite alternate; }
     .override-title { display: block; font-size: 1.35rem; font-weight: 900; letter-spacing: 1.2px; }
     .override-sub { display: block; font-size: 0.9rem; font-weight: 600; color: #fef08a; margin: 3px 0 6px; }
@@ -58,13 +54,12 @@
 
     .override-banner { background: #422006; border: 2px solid #facc15; border-radius: 14px; padding: 14px; margin-bottom: 14px; text-align: center; }
 
-    /* Carousel & Unavailable Cards */
     .carousel-track { display: flex; gap: 12px; overflow-x: auto; scroll-behavior: smooth; padding: 8px 4px 12px; scrollbar-width: thin; scrollbar-color: #38bdf8 #1e293b; }
     .carousel-card { min-width: 230px; flex: 1 0 230px; background: #1e293b; border-radius: 16px; padding: 14px; border: 2px solid #334155; cursor: pointer; transition: 0.3s; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
     .carousel-card.lit { border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.65); transform: scale(1.02); }
     .carousel-card.locked { opacity: 0.58; border-color: #ef4444; cursor: not-allowed; background: #1a1118; }
+    .carousel-card.locked .dish-photo { filter: grayscale(75%); }
 
-    /* Chamber, LEDs & Progress Animations */
     .chamber-box { text-align: center; padding: 28px 18px; background: #0f172a; border-radius: 20px; border: 2px solid #334155; }
     .led-ring { width: 158px; height: 158px; margin: 14px auto 18px; border-radius: 50%; border: 6px dashed #38bdf8; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.9) 70%); animation: rotateChamber 3.5s linear infinite, ledFlash 0.6s infinite alternate; overflow: hidden; }
     @keyframes rotateChamber { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -84,11 +79,10 @@
     .btn-primary { background: #38bdf8; color: #090d16; }
     .btn-ghost { background: transparent; border: 1px solid #334155; color: #cbd5e1; }
     .thank-you-box { text-align: center; padding: 30px 18px; background: #064e3b33; border: 2px solid #10b981; border-radius: 18px; }
-
     .disclaimer { margin-top: 18px; padding-top: 12px; border-top: 1px solid #1f2937; font-size: 0.76rem; color: #64748b; text-align: center; line-height: 1.4; }
   </style>
 </head>
-  <body>
+<body>
 <div class="app">
   <div class="header" onclick="resetToScanner()">
     <img src="logo.png" alt="Logo" class="logo" onerror="this.style.display='none'" />
@@ -150,7 +144,7 @@
     <button class="action btn-primary" onclick="applyFiltersAndShowMenu()">Apply Safety & Preferences → View Menu</button>
   </div>
 
-  <!-- SCREEN 4: ELIGIBLE AI SUGGESTIONS (UP TO 3) -->
+  <!-- SCREEN 4: ELIGIBLE AI SUGGESTIONS -->
   <div id="screen-challenge" class="screen">
     <span class="stage-pill">Step 4 • Eligible AI Suggestions</span>
     <div class="card challenge">
@@ -171,7 +165,7 @@
     <button class="action btn-ghost" onclick="showScreen('screen-filters')">← Edit Allergies or Preferences</button>
   </div>
 
-  <!-- SCREEN 5: HUMAN CHOICE (ALL 5 DISHES WITH LOCK REASONS) -->
+  <!-- SCREEN 5: HUMAN CHOICE -->
   <div id="screen-override" class="screen">
     <span class="stage-pill" style="background:#7c3aed;">Step 5 • Human Choice</span>
     <div class="override-banner">
@@ -189,7 +183,7 @@
     <button class="action btn-ghost" onclick="showScreen('screen-challenge')">← Back to Top Suggestions</button>
   </div>
 
-  <!-- SCREEN 6: VERIFY SELECTED DISH IN CHAMBER -->
+  <!-- SCREEN 6: VERIFY SELECTED DISH -->
   <div id="screen-analyze-food" class="screen">
     <span class="stage-pill" style="background:#d97706;">Step 6 • Verifying Dish</span>
     <div class="chamber-box">
@@ -200,7 +194,7 @@
     </div>
   </div>
 
-  <!-- SCREEN 7: REVEAL & CONFIRMATION -->
+  <!-- SCREEN 7: REVEAL & RECIPE CHECK -->
   <div id="screen-reveal" class="screen">
     <span class="stage-pill">Step 7 • Safe Selection & Recipe Check</span>
     <div class="reveal-chamber">
@@ -217,7 +211,7 @@
   <div id="screen-preparing" class="screen">
     <span class="stage-pill" style="background:#059669;">Step 8 • Carousel Movement</span>
     <div class="chamber-box">
-      <div class="pulse-icon">🎡</div>
+      <div id="prep-media"></div>
       <h2 style="margin:0 0 6px; color:#34d399;">Rotating Carousel to Selected Dish...</h2>
       <p style="margin:0; color:#94a3b8; font-size:0.95rem;" id="prep-item-name"></p>
       <div class="progress-bar"><div class="progress-fill green" id="prep-progress"></div></div>
@@ -238,11 +232,8 @@
   </div>
 
   <div class="disclaimer">
-    GENOME 360
-  </div>
-</div>
-<script>
-// 1. THE FIVE MENU DISHES (Exact standardized recipes + food photos with emoji fallbacks)
+    GENOME 360 | Educational simulation — not real genetic testing, diagnosis, or medical nutrition advice. Genetic susceptibility is not the same as disease.
+  </div><script>
 const MENU_DISHES = [
   {
     id: "DISH01",
@@ -330,7 +321,6 @@ const MENU_DISHES = [
     containsSpinach: true
   }
 ];
-// 2. THE SIX SIMULATED GENETIC PROFILES (Exact wording & rules from PDF Pages 2-6)
 const GENETIC_CARDS = {
   GENOME001: {
     visitorName: "MAYA",
@@ -433,7 +423,7 @@ let overrideUsed = false;
 let chosenDish = null;
 
 function renderDishPhoto(dish, cssClass) {
-  return `<img src="${dish.image}" alt="${dish.name}" class="${cssClass}" onerror="this.outerHTML='<div style=\\'font-size:3rem; margin:8px 0;\\'>${dish.icon}</div>'" />`;
+  return `<img src="${dish.image}" alt="${dish.name}" class="${cssClass}" onerror="this.outerHTML='<div style=\\'font-size:3.2rem; margin:8px 0;\\'>${dish.icon}</div>'" />`;
 }
 
 function showScreen(id) {
@@ -455,7 +445,7 @@ function handleScannedText(rawText, statusEl) {
   const found = Object.keys(GENETIC_CARDS).find(c => clean.includes(c));
   if (found) {
     stopScanner();
-    statusEl.textContent = "✅ Scanned " + found + "!";
+    statusEl.textContent = "Scanned " + found + "!";
     startDnaAnalysis(found);
     return true;
   }
@@ -676,7 +666,7 @@ function renderRecommendations() {
       <div>
         <div class="rec-badge">${badgeText}</div>
         ${renderDishPhoto(item.dish, "dish-photo")}
-        <div class="rec-title">${item.dish.icon} ${item.dish.name}</div>
+        <div class="rec-title">${item.dish.name}</div>
         <div class="rec-meta">${item.insightNote}</div>
       </div>
       <button class="btn-select-dish" onclick="selectDishById('${item.dish.id}', false)">Select This Dish →</button>
@@ -724,9 +714,9 @@ function renderAllDishesCarousel() {
     if (item.eligible) {
       div.innerHTML = `
         <div>
-          <div style="font-size:0.76rem; color:#34d399; font-weight:800; margin-bottom:6px;">🟢 ELIGIBLE DISH</div>
+          <div style="font-size:0.76rem; color:#34d399; font-weight:800; margin-bottom:6px;">● ELIGIBLE DISH</div>
           ${renderDishPhoto(item.dish, "dish-photo")}
-          <strong style="color:#f8fafc; font-size:1.05rem; display:block; margin:4px 0;">${item.dish.icon} ${item.dish.name}</strong>
+          <strong style="color:#f8fafc; font-size:1.05rem; display:block; margin:4px 0;">${item.dish.name}</strong>
           <p style="margin:0 0 10px; font-size:0.82rem; color:#cbd5e1; line-height:1.35;">${item.insightNote}</p>
         </div>
         <div style="background:#10b981; color:#090d16; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:800;">
@@ -735,12 +725,12 @@ function renderAllDishesCarousel() {
       `;
       div.onclick = () => selectDishById(item.dish.id, true);
     } else {
-      const lockBadge = item.statusType === "medical-block" ? "🔒 RESTRICTED" : "🚫 PREFERENCE";
+      const lockBadge = item.statusType === "medical-block" ? "RESTRICTED" : "PREFERENCE";
       div.innerHTML = `
         <div>
           <div style="font-size:0.76rem; color:#f87171; font-weight:800; margin-bottom:6px;">${lockBadge}</div>
           ${renderDishPhoto(item.dish, "dish-photo")}
-          <strong style="color:#f8fafc; font-size:1.05rem; display:block; margin:4px 0;">${item.dish.icon} ${item.dish.name}</strong>
+          <strong style="color:#f8fafc; font-size:1.05rem; display:block; margin:4px 0;">${item.dish.name}</strong>
           <p style="margin:0; font-size:0.82rem; color:#fca5a5; line-height:1.35;">${item.lockReason}</p>
         </div>
       `;
@@ -763,7 +753,7 @@ function selectDishById(dishId, usedHumanChoice) {
 
   setTimeout(() => {
     document.getElementById("reveal-media").innerHTML = renderDishPhoto(chosenDish, "dish-photo-lg");
-    document.getElementById("reveal-status").textContent = "🟢 Safe & Eligible: " + chosenDish.name;
+    document.getElementById("reveal-status").textContent = "Safe & Eligible: " + chosenDish.name;
     document.getElementById("reveal-reason").textContent = entry.insightNote;
     document.getElementById("reveal-recipe").innerHTML =
       `<strong>Ingredients:</strong> ${chosenDish.ingredients}<br/>` +
@@ -775,7 +765,8 @@ function selectDishById(dishId, usedHumanChoice) {
 
 function sendToCarousel() {
   if (!chosenDish) return;
-  document.getElementById("prep-item-name").textContent = chosenDish.icon + " " + chosenDish.name + " (ID: " + chosenDish.id + ")";
+  document.getElementById("prep-media").innerHTML = renderDishPhoto(chosenDish, "dish-photo-lg");
+  document.getElementById("prep-item-name").textContent = chosenDish.name + " (ID: " + chosenDish.id + ")";
   restartProgressBar("prep-progress");
   showScreen("screen-preparing");
 
@@ -788,7 +779,7 @@ function showFinalConfirmation() {
   if (!chosenDish) return;
   document.getElementById("done-media").innerHTML = renderDishPhoto(chosenDish, "dish-photo-lg");
   document.getElementById("done-headline").textContent = overrideUsed ? "Human Choice Served!" : "Meal Served!";
-  document.getElementById("done-food").textContent = chosenDish.icon + " " + chosenDish.name;
+  document.getElementById("done-food").textContent = chosenDish.name;
   showScreen("screen-done");
 }
 
@@ -809,3 +800,4 @@ window.addEventListener("load", () => {
 </body>
 </html>
 
+</div>
