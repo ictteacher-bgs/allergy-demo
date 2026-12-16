@@ -3,62 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GENOME 360 — Interactive Nutrition Station</title>
+  <title>GENOME 360 — The Human Food Carousel</title>
   <script src="jsQR.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
-    .app { width: 100%; max-width: 740px; background: #111827; border: 1px solid #1f2937; border-radius: 24px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,0.65); }
+    .app { width: 100%; max-width: 800px; background: #111827; border: 1px solid #1f2937; border-radius: 24px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,0.65); }
     .header { text-align: center; margin-bottom: 18px; cursor: pointer; }
     .header img.logo { width: 76px; height: 76px; object-fit: cover; border-radius: 18px; margin-bottom: 8px; border: 2px solid #38bdf8; }
     .header h1 { margin: 0; font-size: 1.7rem; color: #38bdf8; }
     .header p { margin: 4px 0 0; font-size: 0.92rem; color: #94a3b8; }
+
     .screen { display: none; }
     .screen.active { display: block; animation: fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
     .stage-pill { display: inline-block; background: #0284c7; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 10px; text-transform: uppercase; }
     #reader { width: 100%; min-height: 260px; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid #38bdf8; margin-bottom: 12px; }
     .status { text-align: center; font-size: 0.92rem; color: #94a3b8; margin-bottom: 12px; }
+
     .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
     .card.challenge { border-left: 6px solid #38bdf8; }
-    .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 8px; }
+    .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 8px; margin-right: 6px; }
 
-    /* Single AI Suggested Food Card */
-    .ai-suggestion-box {
-      background: linear-gradient(135deg, #064e3b66 0%, #1e293b 100%);
-      border: 2px solid #10b981;
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .ai-sug-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 220px; }
-    .ai-sug-icon { font-size: 3rem; background: #0f172a; padding: 12px; border-radius: 16px; border: 1px solid #10b981; }
-    .btn-accept-ai { background: #10b981; color: #090d16; border: none; border-radius: 12px; padding: 14px 18px; font-size: 0.98rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .btn-accept-ai:hover { background: #34d399; }
+    /* Safety & Preferences Checkboxes */
+    .filter-group { margin-bottom: 16px; }
+    .filter-group h3 { margin: 0 0 8px; font-size: 0.98rem; color: #38bdf8; }
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .check-item { display: flex; align-items: center; gap: 10px; background: #0f172a; border: 1px solid #334155; padding: 10px 12px; border-radius: 12px; cursor: pointer; font-size: 0.9rem; color: #f8fafc; }
+    .check-item input { width: 18px; height: 18px; accent-color: #38bdf8; cursor: pointer; }
+    .check-item.safety-item { border-color: #7f1d1d; }
+    .check-item.safety-item input { accent-color: #ef4444; }
 
-    /* Illuminated Human Override Button */
-    .btn-override { display: block; width: 100%; margin: 12px 0; padding: 18px 16px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65); animation: overrideGlow 2s infinite alternate; }
-    .override-title { display: block; font-size: 1.45rem; font-weight: 900; letter-spacing: 1.5px; }
-    .override-sub { display: block; font-size: 0.92rem; font-weight: 600; color: #fef08a; margin: 3px 0 6px; }
-    .override-cta { display: inline-block; background: #090d16; color: #fde047; padding: 6px 16px; border-radius: 999px; font-size: 1rem; font-weight: 800; }
+    /* Dish Photos */
+    .dish-photo { width: 100%; height: 135px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; border: 1px solid #334155; background: #0f172a; }
+    .dish-photo-lg { width: 160px; height: 160px; object-fit: cover; border-radius: 20px; border: 3px solid #10b981; margin: 0 auto 12px; display: block; box-shadow: 0 10px 25px rgba(0,0,0,0.45); }
+    .chamber-photo { width: 138px; height: 138px; object-fit: cover; border-radius: 50%; animation: counterRotate 3.5s linear infinite; }
+
+    /* Recommendations Grid (Up to 3 Eligible) */
+    .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .rec-card { background: linear-gradient(135deg, #064e3b55 0%, #1e293b 100%); border: 2px solid #10b981; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .rec-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; color: #34d399; text-transform: uppercase; margin-bottom: 8px; }
+    .rec-title { font-size: 1.08rem; font-weight: 800; color: #f8fafc; margin-bottom: 4px; }
+    .rec-meta { font-size: 0.82rem; color: #cbd5e1; line-height: 1.35; margin-bottom: 10px; }
+    .btn-select-dish { width: 100%; background: #10b981; color: #090d16; border: none; border-radius: 10px; padding: 10px; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
+    .btn-select-dish:hover { background: #34d399; }
+
+    /* Illuminated Human Choice Button */
+    .btn-override { display: block; width: 100%; margin: 12px 0; padding: 16px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65); animation: overrideGlow 2s infinite alternate; }
+    .override-title { display: block; font-size: 1.35rem; font-weight: 900; letter-spacing: 1.2px; }
+    .override-sub { display: block; font-size: 0.9rem; font-weight: 600; color: #fef08a; margin: 3px 0 6px; }
+    .override-cta { display: inline-block; background: #090d16; color: #fde047; padding: 5px 15px; border-radius: 999px; font-size: 0.95rem; font-weight: 800; }
     @keyframes overrideGlow { 0% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.55); } 100% { box-shadow: 0 0 34px rgba(253, 224, 71, 0.95); } }
 
     .override-banner { background: #422006; border: 2px solid #facc15; border-radius: 14px; padding: 14px; margin-bottom: 14px; text-align: center; }
 
-    /* Remaining Options Carousel */
+    /* Carousel & Unavailable Cards */
     .carousel-track { display: flex; gap: 12px; overflow-x: auto; scroll-behavior: smooth; padding: 8px 4px 12px; scrollbar-width: thin; scrollbar-color: #38bdf8 #1e293b; }
-    .carousel-card { min-width: 205px; flex: 1 0 205px; background: #1e293b; border-radius: 16px; padding: 14px; border: 2px solid #334155; cursor: pointer; transition: 0.3s; opacity: 0.78; text-align: center; }
-    .carousel-card.lit { opacity: 1; border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.65); transform: scale(1.02); }
+    .carousel-card { min-width: 230px; flex: 1 0 230px; background: #1e293b; border-radius: 16px; padding: 14px; border: 2px solid #334155; cursor: pointer; transition: 0.3s; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+    .carousel-card.lit { border-color: #facc15; box-shadow: 0 0 24px rgba(250, 204, 21, 0.65); transform: scale(1.02); }
+    .carousel-card.locked { opacity: 0.58; border-color: #ef4444; cursor: not-allowed; background: #1a1118; }
 
     /* Chamber, LEDs & Progress Animations */
     .chamber-box { text-align: center; padding: 28px 18px; background: #0f172a; border-radius: 20px; border: 2px solid #334155; }
-    .led-ring { width: 150px; height: 150px; margin: 14px auto 18px; border-radius: 50%; border: 6px dashed #38bdf8; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.9) 70%); animation: rotateChamber 3.5s linear infinite, ledFlash 0.6s infinite alternate; }
-    .chamber-food { font-size: 3.6rem; animation: counterRotate 3.5s linear infinite; }
+    .led-ring { width: 158px; height: 158px; margin: 14px auto 18px; border-radius: 50%; border: 6px dashed #38bdf8; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.9) 70%); animation: rotateChamber 3.5s linear infinite, ledFlash 0.6s infinite alternate; overflow: hidden; }
     @keyframes rotateChamber { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     @keyframes counterRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
     @keyframes ledFlash { 0% { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56,189,248,0.4); } 50% { border-color: #facc15; box-shadow: 0 0 35px rgba(250,204,21,0.85); } 100% { border-color: #34d399; box-shadow: 0 0 25px rgba(52,211,153,0.75); } }
@@ -66,18 +74,18 @@
     .pulse-icon { font-size: 4rem; display: inline-block; animation: pulse 1.2s infinite ease-in-out; margin-bottom: 12px; }
     @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
     .progress-bar { width: 80%; height: 8px; background: #1e293b; border-radius: 999px; margin: 16px auto 0; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: #38bdf8; animation: loadBar 3s forwards linear; }
+    .progress-fill { height: 100%; width: 0%; background: #38bdf8; animation: loadBar 2.5s forwards linear; }
     .progress-fill.green { background: #10b981; }
     @keyframes loadBar { 0% { width: 0%; } 100% { width: 100%; } }
 
-    .reveal-chamber { border-radius: 18px; padding: 24px 18px; margin-bottom: 16px; text-align: center; transition: 0.4s; }
-    .reveal-chamber.green-glow { background: rgba(6, 78, 59, 0.45); border: 3px solid #10b981; box-shadow: 0 0 30px rgba(16, 185, 129, 0.55); }
-    .reveal-chamber.amber-glow { background: rgba(120, 53, 15, 0.45); border: 3px solid #f59e0b; box-shadow: 0 0 30px rgba(245, 158, 11, 0.55); }
+    .reveal-chamber { border-radius: 18px; padding: 24px 18px; margin-bottom: 16px; text-align: center; background: rgba(6, 78, 59, 0.45); border: 3px solid #10b981; box-shadow: 0 0 30px rgba(16, 185, 129, 0.55); }
 
     button.action { display: block; width: 100%; padding: 14px 18px; border: none; border-radius: 14px; font-size: 1.02rem; font-weight: 700; cursor: pointer; margin-top: 10px; text-align: center; }
     .btn-primary { background: #38bdf8; color: #090d16; }
     .btn-ghost { background: transparent; border: 1px solid #334155; color: #cbd5e1; }
     .thank-you-box { text-align: center; padding: 30px 18px; background: #064e3b33; border: 2px solid #10b981; border-radius: 18px; }
+
+    .disclaimer { margin-top: 18px; padding-top: 12px; border-top: 1px solid #1f2937; font-size: 0.76rem; color: #64748b; text-align: center; line-height: 1.4; }
   </style>
 </head>
   <body>
@@ -85,30 +93,66 @@
   <div class="header" onclick="resetToScanner()">
     <img src="logo.png" alt="Logo" class="logo" onerror="this.style.display='none'" />
     <h1>🧬 GENOME 360</h1>
-    <p>Interactive Genetic Nutrition Station</p>
+    <p>The Human Food Carousel • Six Profiles • Five Menu Dishes</p>
   </div>
 
   <!-- SCREEN 1: SCAN -->
   <div id="screen-scan" class="screen active">
-    <div style="text-align:center;"><span class="stage-pill">Step 1 • Scan</span></div>
+    <div style="text-align:center;"><span class="stage-pill">Step 1 • Scan Profile ID</span></div>
     <div id="reader"></div>
-    <div class="status" id="cam-status">Present your Genetic Identity QR Card to the scanner</div>
+    <div class="status" id="cam-status">Present your GENOME001–GENOME006 QR Card to the scanner</div>
     <button class="action btn-primary" id="start-btn" onclick="startScanner()">📷 Activate QR Card Scanner</button>
   </div>
 
-  <!-- SCREEN 2: ANALYZING DNA PROFILE -->
+  <!-- SCREEN 2: ANALYZING PROFILE -->
   <div id="screen-analyzing-dna" class="screen">
-    <span class="stage-pill">Step 2 • Analyzing</span>
+    <span class="stage-pill">Step 2 • Loading Simulation</span>
     <div class="chamber-box">
       <div class="pulse-icon">🧬</div>
-      <h2 style="margin:0 0 6px; color:#38bdf8;">Analyzing Your Genetic Information...</h2>
+      <h2 style="margin:0 0 6px; color:#38bdf8;">Loading Simulated Profile...</h2>
       <div class="progress-bar"><div class="progress-fill" id="dna-progress"></div></div>
     </div>
   </div>
 
-  <!-- SCREEN 3: CHALLENGE & SINGLE AI SUGGESTION -->
+  <!-- SCREEN 3: SAFETY & PREFERENCE CHECKS -->
+  <div id="screen-filters" class="screen">
+    <span class="stage-pill" style="background:#dc2626;">Step 3 • Safety & Preferences First</span>
+    <div class="card challenge">
+      <div style="font-size:0.85rem; color:#38bdf8; font-weight:700;" id="f-card-id"></div>
+      <h2 style="margin:4px 0 6px; font-size:1.3rem;" id="f-trait"></h2>
+      <p style="margin:0; font-size:0.94rem; color:#cbd5e1;" id="f-desc"></p>
+      <span class="tag" id="f-marker"></span>
+    </div>
+
+    <div class="card">
+      <div class="filter-group">
+        <h3>1. Allergies & Medical Restrictions (Strict Filter — Cannot Be Bypassed)</h3>
+        <div class="check-grid">
+          <label class="check-item safety-item"><input type="checkbox" id="chk-gluten" /> Strict Gluten-Free / Celiac</label>
+          <label class="check-item safety-item"><input type="checkbox" id="chk-fish" /> Fish / Seafood Allergy</label>
+          <label class="check-item safety-item"><input type="checkbox" id="chk-legume" /> Chickpea / Legume Allergy</label>
+          <label class="check-item safety-item"><input type="checkbox" id="chk-dairy" /> Dairy / Lactose Restriction</label>
+          <label class="check-item safety-item"><input type="checkbox" id="chk-unverified-gf" /> Kitchen GF Prep Unverified (Sushi/Beef)</label>
+        </div>
+      </div>
+
+      <div class="filter-group" style="margin-bottom:0;">
+        <h3>2. Personal Food Preferences (Optional — Labeled as Preference, Not Genetics)</h3>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="pref-no-broccoli" /> Dislike Broccoli</label>
+          <label class="check-item"><input type="checkbox" id="pref-no-spinach" /> Dislike Spinach</label>
+          <label class="check-item"><input type="checkbox" id="pref-no-fish" /> Dislike Fish / Sushi</label>
+          <label class="check-item"><input type="checkbox" id="pref-no-beef" /> Dislike Red Meat / Beef</label>
+        </div>
+      </div>
+    </div>
+
+    <button class="action btn-primary" onclick="applyFiltersAndShowMenu()">Apply Safety & Preferences → View Menu</button>
+  </div>
+
+  <!-- SCREEN 4: ELIGIBLE AI SUGGESTIONS (UP TO 3) -->
   <div id="screen-challenge" class="screen">
-    <span class="stage-pill">Step 3 • Challenge & AI Suggestion</span>
+    <span class="stage-pill">Step 4 • Eligible AI Suggestions</span>
     <div class="card challenge">
       <div style="font-size:0.85rem; color:#38bdf8; font-weight:700;" id="c-card-id"></div>
       <h2 style="margin:4px 0 6px; font-size:1.3rem;" id="c-trait"></h2>
@@ -116,249 +160,266 @@
       <span class="tag" id="c-marker"></span>
     </div>
 
-    <div class="ai-suggestion-box">
-      <div class="ai-sug-left">
-        <div class="ai-sug-icon" id="ai-sug-icon">🐟</div>
-        <div>
-          <div style="font-size:0.78rem; font-weight:800; color:#34d399; text-transform:uppercase;">Simulated AI Suggestion</div>
-          <div style="font-size:1.2rem; font-weight:800; color:#f8fafc; margin:2px 0;" id="ai-sug-name">Salmon</div>
-          <div style="font-size:0.86rem; color:#cbd5e1;" id="ai-sug-benefit"></div>
-        </div>
-      </div>
-      <button class="btn-accept-ai" id="btn-accept-ai">Test This Food →</button>
-    </div>
+    <div id="rec-container" class="rec-grid"></div>
 
     <button class="btn-override" onclick="openOverrideScreen()">
-      <span class="override-title">HUMAN OVERRIDE</span>
-      <span class="override-sub">AI recommends. Humans decide.</span>
-      <span class="override-cta">CHANGE MY FOOD!</span>
+      <span class="override-title">HUMAN CHOICE</span>
+      <span class="override-sub">AI suggests up to 3 eligible dishes. You retain the final choice.</span>
+      <span class="override-cta">VIEW ALL 5 DISHES & STATUS →</span>
     </button>
+
+    <button class="action btn-ghost" onclick="showScreen('screen-filters')">← Edit Allergies or Preferences</button>
   </div>
 
-  <!-- SCREEN 4: HUMAN OVERRIDE (REMAINING 5 OPTIONS) -->
+  <!-- SCREEN 5: HUMAN CHOICE (ALL 5 DISHES WITH LOCK REASONS) -->
   <div id="screen-override" class="screen">
-    <span class="stage-pill" style="background:#7c3aed;">Step 4 • Human Override</span>
+    <span class="stage-pill" style="background:#7c3aed;">Step 5 • Human Choice</span>
     <div class="override-banner">
-      <div style="font-size:1.1rem; font-weight:800; color:#fde047; margin-bottom:4px;">Would you like an alternative?</div>
-      <div style="font-size:0.92rem; color:#fef9c3;">Your choice matters! AI provides guidance, but humans make the final decision.</div>
+      <div style="font-size:1.1rem; font-weight:800; color:#fde047; margin-bottom:4px;">Select Any Safe, Eligible Dish</div>
+      <div style="font-size:0.9rem; color:#fef9c3;">Medically restricted or unverified dishes remain locked for safety.</div>
     </div>
 
-    <button class="btn-override" onclick="cycleRemainingFood()">
-      <span class="override-title">HUMAN OVERRIDE</span>
-      <span class="override-sub">Cycle & illuminate next alternative</span>
-      <span class="override-cta">NEXT ALTERNATIVE →</span>
+    <button class="btn-override" onclick="cycleSafeFood()">
+      <span class="override-title">CYCLE ELIGIBLE DISHES</span>
+      <span class="override-sub">Highlight next safe dish on the carousel</span>
+      <span class="override-cta">NEXT SAFE DISH →</span>
     </button>
 
-    <div id="remaining-carousel" class="carousel-track"></div>
-    <button class="action btn-ghost" onclick="backToChallenge()">← Back to AI Suggestion</button>
+    <div id="all-dishes-carousel" class="carousel-track"></div>
+    <button class="action btn-ghost" onclick="showScreen('screen-challenge')">← Back to Top Suggestions</button>
   </div>
 
-  <!-- SCREEN 5: ANALYZE SELECTED FOOD IN CHAMBER -->
+  <!-- SCREEN 6: VERIFY SELECTED DISH IN CHAMBER -->
   <div id="screen-analyze-food" class="screen">
-    <span class="stage-pill" style="background:#d97706;">Step 5 • Analyze Food</span>
+    <span class="stage-pill" style="background:#d97706;">Step 6 • Verifying Dish</span>
     <div class="chamber-box">
-      <h2 style="margin:0 0 6px; color:#38bdf8;">Rotating Into Central Analysis Chamber...</h2>
-      <p style="margin:0; color:#94a3b8; font-size:0.92rem;">LEDs scanning compatibility with your genetic marker</p>
-      <div class="led-ring"><div class="chamber-food" id="analyzing-icon">🥛</div></div>
-      <div style="font-size:1.1rem; font-weight:700; color:#f8fafc;" id="analyzing-label">Evaluating Milk...</div>
+      <h2 style="margin:0 0 6px; color:#38bdf8;">Confirming Safe, Eligible Dish...</h2>
+      <p style="margin:0; color:#94a3b8; font-size:0.92rem;">Checking standardized recipe, allergens, and profile notes</p>
+      <div class="led-ring" id="chamber-media"></div>
+      <div style="font-size:1.1rem; font-weight:700; color:#f8fafc;" id="analyzing-label">Verifying Dish...</div>
     </div>
   </div>
 
-  <!-- SCREEN 6: REVEAL (GREEN OR AMBER GLOW) -->
+  <!-- SCREEN 7: REVEAL & CONFIRMATION -->
   <div id="screen-reveal" class="screen">
-    <span class="stage-pill">Step 6 • Reveal</span>
-    <div id="reveal-chamber" class="reveal-chamber">
-      <div style="font-size:3.2rem; margin-bottom:8px;" id="reveal-icon"></div>
-      <h2 style="margin:0 0 8px; font-size:1.4rem;" id="reveal-status"></h2>
-      <p style="margin:0; font-size:0.98rem; line-height:1.5; color:#f8fafc;" id="reveal-reason"></p>
+    <span class="stage-pill">Step 7 • Safe Selection & Recipe Check</span>
+    <div class="reveal-chamber">
+      <div id="reveal-media"></div>
+      <h2 style="margin:0 0 8px; font-size:1.4rem; color:#34d399;" id="reveal-status"></h2>
+      <p style="margin:0 0 10px; font-size:0.98rem; line-height:1.5; color:#f8fafc;" id="reveal-reason"></p>
+      <div style="font-size:0.86rem; color:#cbd5e1; background:#0f172a; padding:12px; border-radius:12px; text-align:left;" id="reveal-recipe"></div>
     </div>
-    <button class="action btn-primary" onclick="startPreparingMeal()">Confirm & Prepare Meal →</button>
-    <button class="action btn-ghost" onclick="backToChallenge()">← Choose Another Food Option</button>
+    <button class="action btn-primary" onclick="sendToCarousel()">Confirm & Send to Carousel →</button>
+    <button class="action btn-ghost" onclick="openOverrideScreen()">← Choose Another Eligible Dish</button>
   </div>
 
-  <!-- SCREEN 7: PREPARING MEAL -->
+  <!-- SCREEN 8: CAROUSEL MOVEMENT -->
   <div id="screen-preparing" class="screen">
-    <span class="stage-pill" style="background:#059669;">Step 7 • Preparing</span>
+    <span class="stage-pill" style="background:#059669;">Step 8 • Carousel Movement</span>
     <div class="chamber-box">
-      <div class="pulse-icon">👨‍🍳</div>
-      <h2 style="margin:0 0 6px; color:#34d399;">Preparing Your Selection...</h2>
+      <div class="pulse-icon">🎡</div>
+      <h2 style="margin:0 0 6px; color:#34d399;">Rotating Carousel to Selected Dish...</h2>
       <p style="margin:0; color:#94a3b8; font-size:0.95rem;" id="prep-item-name"></p>
       <div class="progress-bar"><div class="progress-fill green" id="prep-progress"></div></div>
     </div>
   </div>
 
-  <!-- SCREEN 8: FINAL CONFIRMATION -->
+  <!-- SCREEN 9: FINAL SERVED SCREEN -->
   <div id="screen-done" class="screen">
     <div class="thank-you-box">
-      <div style="font-size:3.5rem; margin-bottom:8px;" id="done-icon">🥗</div>
-      <h2 style="margin:0 0 8px; color:#34d399; font-size:1.45rem;" id="done-headline">Final Selection Confirmed!</h2>
+      <div id="done-media"></div>
+      <h2 style="margin:0 0 8px; color:#34d399; font-size:1.45rem;" id="done-headline">Meal Served!</h2>
       <p style="margin:0 0 10px; font-size:1.15rem; font-weight:800; color:#f8fafc;" id="done-food"></p>
-      <p style="margin:0; font-size:0.96rem; color:#cbd5e1; line-height:1.5;">
-        Your food has been prepared.<br/><strong>Thank you!</strong>
+      <p style="margin:0; font-size:0.94rem; color:#cbd5e1; line-height:1.5;">
+        Carousel position confirmed.<br/><strong>Always verify final ingredient labels and preparation areas.</strong>
       </p>
       <button class="action btn-primary" style="margin-top:18px;" onclick="resetToScanner()">Scan Next Visitor Card</button>
     </div>
   </div>
+
+  <div class="disclaimer">
+    GENOME 360 | Educational simulation — not real genetic testing, diagnosis, or medical nutrition advice. Genetic susceptibility is not the same as disease.
+  </div>
 </div>
 <script>
-const FOOD_MODELS = [
-  { id: "milk", num: 1, name: "Milk", category: "Dairy", icon: "🥛", benefit: "Rich in calcium, vitamin D, and dairy protein." },
-  { id: "salmon", num: 2, name: "Salmon", category: "Omega-3", icon: "🐟", benefit: "Packed with bioavailable EPA & DHA omega-3 fatty acids." },
-  { id: "eggs", num: 3, name: "Eggs", category: "Protein", icon: "🥚", benefit: "Complete protein with essential amino acids and choline." },
-  { id: "broccoli", num: 4, name: "Broccoli", category: "Vegetables", icon: "🥦", benefit: "Cruciferous vegetable high in vitamins C, K, and sulforaphane." },
-  { id: "berries", num: 5, name: "Berries", category: "Antioxidants", icon: "🫐", benefit: "Loaded with cellular antioxidants and natural polyphenols." },
-  { id: "grains", num: 6, name: "Whole grains", category: "Fiber", icon: "🌾", benefit: "Slow-digesting dietary fiber for steady energy." }
+// 1. THE FIVE MENU DISHES (Exact standardized recipes + food photos with emoji fallbacks)
+const MENU_DISHES = [
+  {
+    id: "DISH01",
+    num: 1,
+    name: "Salmon sushi",
+    icon: "🍣",
+    image: "https://unsplash.com",
+    ingredients: "Cooked salmon, sushi rice, nori, avocado and cucumber.",
+    nutrition: "Protein, omega-3 fats EPA/DHA, vitamin B12 and selenium.",
+    allergenNote: "Potential allergens: fish. Check sauces and seasonings for soy, wheat/gluten or sesame; do not assume they are present.",
+    containsGluten: false,
+    requiresGfVerification: true,
+    containsDairy: false,
+    containsFish: true,
+    containsLegume: false,
+    containsBroccoli: false,
+    containsSpinach: false
+  },
+  {
+    id: "DISH02",
+    num: 2,
+    name: "Tomato basil pasta",
+    icon: "🍝",
+    image: "https://unsplash.com",
+    ingredients: "Whole-wheat pasta, tomato sauce, basil and olive oil.",
+    nutrition: "Carbohydrates, fiber (especially whole-wheat), and tomato lycopene.",
+    allergenNote: "Contains wheat/gluten. Check sauce labels for other allergens; dairy-free as written.",
+    containsGluten: true,
+    requiresGfVerification: false,
+    containsDairy: false,
+    containsFish: false,
+    containsLegume: false,
+    containsBroccoli: false,
+    containsSpinach: false
+  },
+  {
+    id: "DISH03",
+    num: 3,
+    name: "Lean beef plate",
+    icon: "🥩",
+    image: "https://unsplash.com",
+    ingredients: "Lean beef strips, roasted potatoes and green beans; simple gluten-free seasoning.",
+    nutrition: "Protein, heme iron, zinc and vitamin B12.",
+    allergenNote: "No major allergen inherent in basic recipe; verify marinades, seasoning and cross-contact.",
+    containsGluten: false,
+    requiresGfVerification: true,
+    containsDairy: false,
+    containsFish: false,
+    containsLegume: false,
+    containsBroccoli: false,
+    containsSpinach: false
+  },
+  {
+    id: "DISH04",
+    num: 4,
+    name: "Grilled chicken plate",
+    icon: "🍗",
+    image: "https://unsplash.com",
+    ingredients: "Grilled chicken breast, rice, broccoli and carrots; simple gluten-free seasoning.",
+    nutrition: "Protein, niacin (B3), vitamin B6 and selenium.",
+    allergenNote: "No major allergen inherent in basic recipe; verify marinades, seasoning and cross-contact.",
+    containsGluten: false,
+    requiresGfVerification: false,
+    containsDairy: false,
+    containsFish: false,
+    containsLegume: false,
+    containsBroccoli: true,
+    containsSpinach: false
+  },
+  {
+    id: "DISH05",
+    num: 5,
+    name: "Mediterranean power salad",
+    icon: "🥗",
+    image: "https://unsplash.com",
+    ingredients: "Chickpeas, quinoa, spinach, cucumber, cherry tomatoes, lemon and olive oil dressing.",
+    nutrition: "Plant protein, fiber, folate, iron, magnesium and vitamin C.",
+    allergenNote: "Check chickpea/legume allergy and dressing ingredients. Walnuts are not included in this standard recipe.",
+    containsGluten: false,
+    requiresGfVerification: false,
+    containsDairy: false,
+    containsFish: false,
+    containsLegume: true,
+    containsBroccoli: false,
+    containsSpinach: true
+  }
 ];
-
+// 2. THE SIX SIMULATED GENETIC PROFILES (Exact wording & rules from PDF Pages 2-6)
 const GENETIC_CARDS = {
   GENOME001: {
-    marker: "MCM6 / LCT",
-    trait: "Lactose Intolerance Sensitivity",
-    desc: "Reduced lactase enzyme activity makes regular dairy harder to digest.",
-    unsuitable: ["milk"],
-    recommendedId: "salmon",
-    reasons: {
-      milk: "Amber Alert: Regular dairy milk contains high lactose, which your MCM6/LCT marker struggles to break down.",
-      salmon: "Green Match: Salmon is 100% dairy-free and delivers anti-inflammatory omega-3s and vitamin D.",
-      eggs: "Green Match: Eggs are naturally lactose-free and provide gentle, complete protein.",
-      broccoli: "Green Match: Broccoli offers plant-based calcium and fiber with zero lactose.",
-      berries: "Green Match: Berries are dairy-free and rich in gut-soothing antioxidants.",
-      grains: "Green Match: Whole grains provide steady fiber without dairy sugars."
+    visitorName: "MAYA",
+    title: "MAYA | Lactose Explorer",
+    marker: "LCT / MCM6 regulatory region",
+    visitorText: "Your simulated profile explores lactase persistence. Lactase helps digest lactose, the natural sugar in milk. Some people produce less lactase as they grow older. The dishes in this menu are designed without dairy ingredients, but always check the final recipe and preparation.",
+    defaultStrictGlutenFree: false,
+    featuredIds: ["DISH04", "DISH05"],
+    matchNotes: {
+      DISH01: "Dairy-free as written; check sauces and seasonings.",
+      DISH02: "Dairy-free as written; lactose-related genetics does not exclude pasta.",
+      DISH03: "Dairy-free as written; verify marinades and seasoning.",
+      DISH04: "Featured straightforward dairy-free option.",
+      DISH05: "Featured straightforward dairy-free option."
     }
   },
   GENOME002: {
-    marker: "FADS1",
-    trait: "Low Omega-3 Conversion Efficiency",
-    desc: "Reduces conversion of plant fats into active EPA/DHA omega-3s.",
-    unsuitable: ["grains", "milk"],
-    recommendedId: "salmon",
-    reasons: {
-      salmon: "Green Match: Salmon provides direct, bioavailable EPA and DHA omega-3s.",
-      eggs: "Green Match: Eggs supply bioavailable DHA and choline to support cell membranes.",
-      broccoli: "Green Match: Broccoli pairs well with omega-3s and supports cellular detox.",
-      berries: "Green Match: Berries protect delicate fatty acids from oxidative stress.",
-      milk: "Amber Alert: Standard milk is low in direct marine EPA/DHA omega-3s.",
-      grains: "Amber Alert: Whole grains provide fiber, but lack active EPA/DHA omega-3s."
+    visitorName: "ADAM",
+    title: "ADAM | Gluten / Celiac Explorer",
+    marker: "HLA-DQ2 / HLA-DQ8 (simulated diagnosed celiac scenario)",
+    visitorText: "This simulated profile represents a person living with celiac disease. Gluten can trigger an immune reaction that damages the small intestine. A strict gluten-free diet is required in this scenario. Ingredient labels and preparation areas must be checked to prevent gluten exposure.",
+    defaultStrictGlutenFree: true,
+    featuredIds: ["DISH03", "DISH04", "DISH05", "DISH01"],
+    matchNotes: {
+      DISH01: "Eligible only when every ingredient, sauce, and prep step is verified gluten-free.",
+      DISH02: "Excluded because whole-wheat pasta contains wheat gluten.",
+      DISH03: "Recommended when prepared with verified gluten-free seasoning and clean prep.",
+      DISH04: "Recommended when prepared with verified gluten-free seasoning.",
+      DISH05: "Recommended using verified gluten-free ingredients and clean preparation equipment."
     }
   },
   GENOME003: {
-    marker: "PEMT / CHDH",
-    trait: "Choline & Egg Protein Sensitivity",
-    desc: "Influences choline metabolism and egg protein digestion.",
-    unsuitable: ["eggs"],
-    recommendedId: "broccoli",
-    reasons: {
-      eggs: "Amber Alert: Your PEMT/CHDH profile flags potential sensitivity to concentrated egg proteins.",
-      broccoli: "Green Match: Broccoli provides plant-based choline and methyl-donor nutrients gently.",
-      salmon: "Green Match: Salmon delivers high-quality protein and natural choline without egg allergens.",
-      berries: "Green Match: Berries offer clean, anti-inflammatory antioxidants.",
-      grains: "Green Match: Whole grains supply B-vitamins that support methylation.",
-      milk: "Green Match: Milk offers complete protein as a smooth alternative to eggs."
+    visitorName: "SARA",
+    title: "SARA | Taste Explorer",
+    marker: "TAS2R38",
+    visitorText: "Your simulated profile explores differences in bitter-taste perception. Genetic variation can influence how strongly some bitter compounds taste, but it cannot tell us exactly which foods you enjoy. Your own preferences help shape your menu.",
+    defaultStrictGlutenFree: false,
+    featuredIds: ["DISH01", "DISH02", "DISH04"],
+    matchNotes: {
+      DISH01: "Initial suggestion; mild profile with omega-3s and protein.",
+      DISH02: "Initial suggestion; balanced carbohydrates and tomato lycopene.",
+      DISH03: "Available; no dish is genetically excluded by TAS2R38.",
+      DISH04: "Initial suggestion; contains broccoli—preferences determine ranking.",
+      DISH05: "Contains spinach; available unless you personally dislike spinach."
     }
   },
   GENOME004: {
-    marker: "TAS2R38 / GSTM1",
-    trait: "Bitter Taste & Cruciferous Sensitivity",
-    desc: "Heightens bitter perception of raw cruciferous compounds.",
-    unsuitable: ["broccoli"],
-    recommendedId: "berries",
-    reasons: {
-      broccoli: "Amber Alert: Your TAS2R38 marker detects strong bitterness in raw broccoli compounds.",
-      berries: "Green Match: Berries provide rich phytonutrients and antioxidants with natural sweetness.",
-      salmon: "Green Match: Salmon delivers clean protein and omega-3s without bitter compounds.",
-      eggs: "Green Match: Eggs are mild-tasting and packed with essential amino acids.",
-      grains: "Green Match: Whole grains offer a mild, nutty flavor with sustained fiber.",
-      milk: "Green Match: Milk provides soothing calcium and protein."
+    visitorName: "OMAR",
+    title: "OMAR | Folate Explorer",
+    marker: "MTHFR (illustrative common variant rs1801133 / C677T)",
+    visitorText: "Your simulated profile explores a gene involved in folate metabolism. Folate is a B vitamin needed for normal cell function, including DNA synthesis. Foods such as spinach and chickpeas naturally provide folate and can be part of a varied diet.",
+    defaultStrictGlutenFree: false,
+    featuredIds: ["DISH05", "DISH04", "DISH02"],
+    matchNotes: {
+      DISH01: "Not highlighted for folate, but remains completely suitable.",
+      DISH02: "Additional balanced option alongside folate-rich foods.",
+      DISH03: "Not highlighted for folate, but MTHFR variation does not require avoiding beef.",
+      DISH04: "Additional balanced option.",
+      DISH05: "Featured recommendation because spinach and chickpeas naturally provide folate."
     }
   },
   GENOME005: {
-    marker: "SOD2",
-    trait: "Elevated Oxidative Stress Need",
-    desc: "Increases cellular oxidative stress, raising need for antioxidant-rich foods.",
-    unsuitable: ["milk", "eggs"],
-    recommendedId: "berries",
-    reasons: {
-      berries: "Green Match: Berries are packed with polyphenols that directly neutralize free radicals.",
-      broccoli: "Green Match: Broccoli activates natural cellular antioxidant defenses.",
-      salmon: "Green Match: Salmon's omega-3s help calm oxidative inflammation.",
-      grains: "Green Match: Whole grains contain protective phenolic antioxidants.",
-      milk: "Amber Alert: Milk lacks the concentrated plant polyphenols needed for high oxidative stress.",
-      eggs: "Amber Alert: Eggs provide protein, yet are low in plant polyphenols."
+    visitorName: "LINA",
+    title: "LINA | Vitamin A Conversion Explorer",
+    marker: "BCO1 (also called BCMO1)",
+    visitorText: "Your simulated profile explores how genetic differences may influence the conversion of beta-carotene from plant foods into vitamin A. Carrots and spinach contain beta-carotene. This is one part of nutrition, not a diagnosis of vitamin A deficiency.",
+    defaultStrictGlutenFree: false,
+    featuredIds: ["DISH05", "DISH04"],
+    matchNotes: {
+      DISH01: "Remains available; BCO1 profile does not exclude any dish.",
+      DISH02: "Remains available; BCO1 profile does not exclude any dish.",
+      DISH03: "Remains available; BCO1 profile does not exclude any dish.",
+      DISH04: "Highlighted because it features beta-carotene-containing carrots.",
+      DISH05: "Highlighted because it features beta-carotene-containing spinach."
     }
   },
   GENOME006: {
-    marker: "HLA-DQ2 / DQ8",
-    trait: "Gluten & Wheat Grain Sensitivity",
-    desc: "Indicates heightened digestive sensitivity to gluten found in traditional grains.",
-    unsuitable: ["grains"],
-    recommendedId: "broccoli",
-    reasons: {
-      grains: "Amber Alert: Traditional whole grains contain gluten proteins that can trigger gut irritation.",
-      broccoli: "Green Match: Broccoli is naturally gluten-free and provides gentle prebiotic fiber.",
-      salmon: "Green Match: Salmon is 100% gluten-free and helps soothe intestinal inflammation.",
-      eggs: "Green Match: Eggs are naturally grain-free and easy to digest.",
-      berries: "Green Match: Berries offer naturally gluten-free fiber and antioxidants.",
-      milk: "Green Match: Milk is naturally free of wheat gluten."
-    }
-  },
-  GENOME007: {
-    marker: "MTHFR C677T",
-    trait: "Reduced Folate Conversion",
-    desc: "Lower efficiency converting synthetic folic acid; thrives on natural folate vegetables.",
-    unsuitable: ["grains"],
-    recommendedId: "broccoli",
-    reasons: {
-      broccoli: "Green Match: Broccoli is loaded with natural, bioavailable folate for your MTHFR profile.",
-      eggs: "Green Match: Eggs supply natural methyl-donors and B-vitamins.",
-      berries: "Green Match: Berries provide natural folate and vitamin C.",
-      salmon: "Green Match: Salmon supplies vitamin B12 to partner with natural folate.",
-      milk: "Green Match: Milk provides supportive B2 and B12 cofactors.",
-      grains: "Amber Alert: Enriched grains often rely on synthetic folic acid rather than natural folate."
-    }
-  },
-  GENOME008: {
-    marker: "VDR / GC",
-    trait: "Vitamin D Absorption Efficiency",
-    desc: "Reduced vitamin D receptor efficiency requires steady dietary vitamin D3.",
-    unsuitable: ["berries", "broccoli"],
-    recommendedId: "salmon",
-    reasons: {
-      salmon: "Green Match: Salmon is one of the richest natural sources of bioavailable Vitamin D3.",
-      eggs: "Green Match: Egg yolks provide natural Vitamin D3 paired with healthy fats.",
-      milk: "Green Match: Fortified milk supplies Vitamin D alongside calcium.",
-      grains: "Green Match: Whole grains provide magnesium to help activate Vitamin D.",
-      berries: "Amber Alert: Berries offer great antioxidants, but contain zero Vitamin D.",
-      broccoli: "Amber Alert: Broccoli provides calcium, yet lacks the fat-soluble Vitamin D3 your VDR marker needs."
-    }
-  },
-  GENOME009: {
-    marker: "TCF7L2",
-    trait: "Blood Glucose Spike Sensitivity",
-    desc: "Fast-absorbing carbs cause sharper blood glucose spikes; fiber and protein stabilize levels.",
-    unsuitable: ["milk"],
-    recommendedId: "grains",
-    reasons: {
-      grains: "Green Match: High-fiber whole grains slow digestion for steady blood sugar.",
-      eggs: "Green Match: Eggs provide zero-carb protein to prevent glucose spikes.",
-      salmon: "Green Match: Salmon offers protein and omega-3s for insulin sensitivity.",
-      broccoli: "Green Match: Low-glycemic broccoli fiber slows carbohydrate absorption.",
-      berries: "Green Match: Low-glycemic berries satisfy sweet cravings without glucose spikes.",
-      milk: "Amber Alert: Liquid milk sugars absorb faster than solid protein and high-fiber foods."
-    }
-  },
-  GENOME010: {
-    marker: "FTO / APOA2",
-    trait: "Saturated Fat Sensitivity",
-    desc: "Higher saturated fat intake links to stronger lipid responses; unsaturated fats are preferred.",
-    unsuitable: ["milk", "eggs"],
-    recommendedId: "salmon",
-    reasons: {
-      salmon: "Green Match: Salmon is rich in heart-healthy unsaturated omega-3 fats.",
-      broccoli: "Green Match: Zero-fat cruciferous fiber supports healthy lipid metabolism.",
-      berries: "Green Match: Antioxidant polyphenols protect blood lipids from oxidation.",
-      grains: "Green Match: Soluble fiber in whole grains helps bind and clear cholesterol.",
-      milk: "Amber Alert: Whole dairy milk contains saturated fats flagged by your APOA2 marker.",
-      eggs: "Amber Alert: Concentrated egg yolks add dietary lipids flagged for moderation."
+    visitorName: "ZAYN",
+    title: "ZAYN | Omega-3 Explorer",
+    marker: "FADS1 / FADS2",
+    visitorText: "Your simulated profile explores genes involved in fatty-acid metabolism. Salmon provides the long-chain omega-3 fats EPA and DHA. Some plant foods provide ALA, a different omega-3 fat. Your profile is an educational example, not a test of your omega-3 levels.",
+    defaultStrictGlutenFree: false,
+    featuredIds: ["DISH01", "DISH05"],
+    matchNotes: {
+      DISH01: "Featured recommendation because salmon provides long-chain EPA and DHA directly.",
+      DISH02: "Available if it passes safety and preference checks.",
+      DISH03: "Available if it passes safety and preference checks.",
+      DISH04: "Available if it passes safety and preference checks.",
+      DISH05: "Additional balanced option (note: standard recipe is not a significant omega-3 source)."
     }
   }
 };
@@ -366,10 +427,14 @@ let videoStream = null;
 let scanLoop = null;
 let currentCardCode = "GENOME001";
 let currentCard = GENETIC_CARDS.GENOME001;
-let remainingFoods = [];
-let remainingIndex = 0;
+let dishEvaluations = [];
+let safeCarouselIndex = 0;
 let overrideUsed = false;
-let chosenFood = null;
+let chosenDish = null;
+
+function renderDishPhoto(dish, cssClass) {
+  return `<img src="${dish.image}" alt="${dish.name}" class="${cssClass}" onerror="this.outerHTML='<div style=\\'font-size:3rem; margin:8px 0;\\'>${dish.icon}</div>'" />`;
+}
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -394,7 +459,7 @@ function handleScannedText(rawText, statusEl) {
     startDnaAnalysis(found);
     return true;
   }
-  statusEl.textContent = "Detected QR: '" + rawText + "' (Needs GENOME001–GENOME010)";
+  statusEl.textContent = "Detected QR: '" + rawText + "' (Needs GENOME001–GENOME006)";
   return false;
 }
 
@@ -470,7 +535,6 @@ function stopScanner() {
   }
 }
 
-// SCREEN 2: Analyzing Genetic Information
 function startDnaAnalysis(code) {
   currentCardCode = code;
   currentCard = GENETIC_CARDS[code];
@@ -480,153 +544,252 @@ function startDnaAnalysis(code) {
   showScreen("screen-analyzing-dna");
 
   setTimeout(() => {
-    loadChallenge(code);
-  }, 3000);
+    openFiltersScreen(code);
+  }, 2500);
 }
 
-// SCREEN 3: Challenge & Single AI Suggestion
-function loadChallenge(code) {
-  currentCardCode = code;
+function openFiltersScreen(code) {
   currentCard = GENETIC_CARDS[code];
-  if (!currentCard) return;
+  document.getElementById("f-card-id").textContent = "PROFILE ID: " + code;
+  document.getElementById("f-trait").textContent = currentCard.title;
+  document.getElementById("f-desc").textContent = currentCard.visitorText;
+  document.getElementById("f-marker").textContent = "Educational Focus: " + currentCard.marker;
 
-  overrideUsed = false;
+  document.getElementById("chk-gluten").checked = currentCard.defaultStrictGlutenFree;
+  document.getElementById("chk-fish").checked = false;
+  document.getElementById("chk-legume").checked = false;
+  document.getElementById("chk-dairy").checked = false;
+  document.getElementById("chk-unverified-gf").checked = false;
 
-  document.getElementById("c-card-id").textContent = "IDENTITY CARD: " + code;
-  document.getElementById("c-trait").textContent = currentCard.trait;
-  document.getElementById("c-desc").textContent = currentCard.desc;
-  document.getElementById("c-marker").textContent = "Genetic Marker: " + currentCard.marker;
+  document.getElementById("pref-no-broccoli").checked = false;
+  document.getElementById("pref-no-spinach").checked = false;
+  document.getElementById("pref-no-fish").checked = false;
+  document.getElementById("pref-no-beef").checked = false;
 
-  const suggestedFood = FOOD_MODELS.find(f => f.id === currentCard.recommendedId) || FOOD_MODELS[0];
-  document.getElementById("ai-sug-icon").textContent = suggestedFood.icon;
-  document.getElementById("ai-sug-name").textContent = suggestedFood.name + " (" + suggestedFood.category + ")";
-  document.getElementById("ai-sug-benefit").textContent = suggestedFood.benefit;
-  document.getElementById("btn-accept-ai").onclick = () => {
-    overrideUsed = false;
-    analyzeFoodChoice(suggestedFood);
-  };
+  showScreen("screen-filters");
+}
 
-  remainingFoods = FOOD_MODELS.filter(f => f.id !== suggestedFood.id);
-  remainingIndex = 0;
+function applyFiltersAndShowMenu() {
+  const strictGF = document.getElementById("chk-gluten").checked;
+  const fishAllergy = document.getElementById("chk-fish").checked;
+  const legumeAllergy = document.getElementById("chk-legume").checked;
+  const dairyRestriction = document.getElementById("chk-dairy").checked;
+  const unverifiedGF = document.getElementById("chk-unverified-gf").checked;
 
+  const noBroccoli = document.getElementById("pref-no-broccoli").checked;
+  const noSpinach = document.getElementById("pref-no-spinach").checked;
+  const noFishPref = document.getElementById("pref-no-fish").checked;
+  const noBeefPref = document.getElementById("pref-no-beef").checked;
+
+  dishEvaluations = MENU_DISHES.map(dish => {
+    let eligible = true;
+    let statusType = "eligible";
+    let lockReason = "";
+
+    if (strictGF && dish.containsGluten) {
+      eligible = false;
+      statusType = "medical-block";
+      lockReason = "Medical Restriction: Contains wheat/gluten.";
+    } else if (strictGF && unverifiedGF && dish.requiresGfVerification) {
+      eligible = false;
+      statusType = "medical-block";
+      lockReason = "Safety Hold: Sauces/seasonings/prep not verified gluten-free.";
+    } else if (fishAllergy && dish.containsFish) {
+      eligible = false;
+      statusType = "medical-block";
+      lockReason = "Allergy Alert: Contains fish.";
+    } else if (legumeAllergy && dish.containsLegume) {
+      eligible = false;
+      statusType = "medical-block";
+      lockReason = "Allergy Alert: Contains chickpeas/legumes.";
+    } else if (dairyRestriction && dish.containsDairy) {
+      eligible = false;
+      statusType = "medical-block";
+      lockReason = "Medical Restriction: Contains dairy.";
+    } else if (noBroccoli && dish.containsBroccoli) {
+      eligible = false;
+      statusType = "preference-block";
+      lockReason = "Personal Preference: Excluded because you dislike broccoli.";
+    } else if (noSpinach && dish.containsSpinach) {
+      eligible = false;
+      statusType = "preference-block";
+      lockReason = "Personal Preference: Excluded because you dislike spinach.";
+    } else if (noFishPref && dish.containsFish) {
+      eligible = false;
+      statusType = "preference-block";
+      lockReason = "Personal Preference: Excluded because you dislike fish.";
+    } else if (noBeefPref && dish.id === "DISH03") {
+      eligible = false;
+      statusType = "preference-block";
+      lockReason = "Personal Preference: Excluded because you dislike beef.";
+    }
+
+    return {
+      dish,
+      eligible,
+      statusType,
+      lockReason,
+      insightNote: currentCard.matchNotes[dish.id] || dish.nutrition
+    };
+  });
+
+  renderRecommendations();
   showScreen("screen-challenge");
 }
+function renderRecommendations() {
+  document.getElementById("c-card-id").textContent = "PROFILE ID: " + currentCardCode;
+  document.getElementById("c-trait").textContent = currentCard.title;
+  document.getElementById("c-desc").textContent = currentCard.visitorText;
+  document.getElementById("c-marker").textContent = "Educational Focus: " + currentCard.marker;
 
-// SCREEN 4: Dedicated Human Override Screen
-function openOverrideScreen() {
-  overrideUsed = true;
-  remainingIndex = 0;
-  renderRemainingCarousel();
-  showScreen("screen-override");
+  const eligibleList = dishEvaluations.filter(item => item.eligible);
 
-  setTimeout(() => {
-    const activeCard = document.getElementById("rem-card-0");
-    if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }, 100);
-}
+  eligibleList.sort((a, b) => {
+    const idxA = currentCard.featuredIds.indexOf(a.dish.id);
+    const idxB = currentCard.featuredIds.indexOf(b.dish.id);
+    const rankA = idxA === -1 ? 99 : idxA;
+    const rankB = idxB === -1 ? 99 : idxB;
+    return rankA - rankB;
+  });
 
-function cycleRemainingFood() {
-  overrideUsed = true;
-  remainingIndex = (remainingIndex + 1) % remainingFoods.length;
-  renderRemainingCarousel();
+  const topThree = eligibleList.slice(0, 3);
+  const container = document.getElementById("rec-container");
+  container.innerHTML = "";
 
-  setTimeout(() => {
-    const activeCard = document.getElementById("rem-card-" + remainingIndex);
-    if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }, 100);
-}
-
-function renderRemainingCarousel() {
-  const track = document.getElementById("remaining-carousel");
-  track.innerHTML = "";
-
-  remainingFoods.forEach((food, idx) => {
-    const isSuitable = !currentCard.unsuitable.includes(food.id);
-    const dot = isSuitable ? "🟢" : "🟠";
-
-    const div = document.createElement("div");
-    div.className = "carousel-card" + (idx === remainingIndex ? " lit" : "");
-    div.id = "rem-card-" + idx;
-
-    div.innerHTML = `
-      <div style="font-size:2.4rem; margin-bottom:6px;">${food.icon}</div>
-      <div style="font-size:0.76rem; color:#38bdf8; font-weight:700;">${dot} ${food.category}</div>
-      <strong style="color:#f8fafc; font-size:1.08rem; display:block; margin:4px 0;">${food.name}</strong>
-      <p style="margin:0 0 10px; font-size:0.84rem; color:#cbd5e1; line-height:1.35;">${food.benefit}</p>
-      <div style="background:#334155; color:#f8fafc; padding:6px 10px; border-radius:8px; font-size:0.82rem; font-weight:700;">
-        Test ${food.name} →
+  if (topThree.length === 0) {
+    container.innerHTML = `
+      <div class="card" style="grid-column: 1 / -1; text-align:center; border-color:#ef4444;">
+        <strong style="color:#fca5a5;">No menu dishes passed your current allergy/preference filters.</strong>
+        <p style="margin:6px 0 0; font-size:0.88rem; color:#cbd5e1;">Please adjust your preferences or verify kitchen gluten-free preparation.</p>
       </div>
     `;
+    return;
+  }
 
-    div.onclick = () => {
-      overrideUsed = true;
-      analyzeFoodChoice(food);
-    };
+  topThree.forEach(item => {
+    const isFeatured = currentCard.featuredIds.includes(item.dish.id);
+    const badgeText = isFeatured ? "★ Featured Profile Match" : "✓ Safe Eligible Option";
+
+    const card = document.createElement("div");
+    card.className = "rec-card";
+    card.innerHTML = `
+      <div>
+        <div class="rec-badge">${badgeText}</div>
+        ${renderDishPhoto(item.dish, "dish-photo")}
+        <div class="rec-title">${item.dish.icon} ${item.dish.name}</div>
+        <div class="rec-meta">${item.insightNote}</div>
+      </div>
+      <button class="btn-select-dish" onclick="selectDishById('${item.dish.id}', false)">Select This Dish →</button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function openOverrideScreen() {
+  overrideUsed = true;
+  const firstSafe = dishEvaluations.findIndex(e => e.eligible);
+  safeCarouselIndex = firstSafe >= 0 ? firstSafe : 0;
+  renderAllDishesCarousel();
+  showScreen("screen-override");
+}
+
+function cycleSafeFood() {
+  const safeIndices = dishEvaluations
+    .map((e, idx) => (e.eligible ? idx : -1))
+    .filter(idx => idx !== -1);
+
+  if (safeIndices.length === 0) return;
+
+  const currentPos = safeIndices.indexOf(safeCarouselIndex);
+  const nextPos = (currentPos + 1) % safeIndices.length;
+  safeCarouselIndex = safeIndices[nextPos];
+  renderAllDishesCarousel();
+
+  setTimeout(() => {
+    const activeCard = document.getElementById("dish-card-" + safeCarouselIndex);
+    if (activeCard) activeCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, 100);
+}
+
+function renderAllDishesCarousel() {
+  const track = document.getElementById("all-dishes-carousel");
+  track.innerHTML = "";
+
+  dishEvaluations.forEach((item, idx) => {
+    const div = document.createElement("div");
+    const isLit = item.eligible && idx === safeCarouselIndex;
+    div.className = "carousel-card" + (item.eligible ? (isLit ? " lit" : "") : " locked");
+    div.id = "dish-card-" + idx;
+
+    if (item.eligible) {
+      div.innerHTML = `
+        <div>
+          <div style="font-size:0.76rem; color:#34d399; font-weight:800; margin-bottom:6px;">🟢 ELIGIBLE DISH</div>
+          ${renderDishPhoto(item.dish, "dish-photo")}
+          <strong style="color:#f8fafc; font-size:1.05rem; display:block; margin:4px 0;">${item.dish.icon} ${item.dish.name}</strong>
+          <p style="margin:0 0 10px; font-size:0.82rem; color:#cbd5e1; line-height:1.35;">${item.insightNote}</p>
+        </div>
+        <div style="background:#10b981; color:#090d16; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:800;">
+          Choose ${item.dish.name} →
+        </div>
+      `;
+      div.onclick = () => selectDishById(item.dish.id, true);
+    } else {
+      const lockBadge = item.statusType === "medical-block" ? "🔒 RESTRICTED" : "🚫 PREFERENCE";
+      div.innerHTML = `
+        <div>
+          <div style="font-size:0.76rem; color:#f87171; font-weight:800; margin-bottom:6px;">${lockBadge}</div>
+          ${renderDishPhoto(item.dish, "dish-photo")}
+          <strong style="color:#f8fafc; font-size:1.05rem; display:block; margin:4px 0;">${item.dish.icon} ${item.dish.name}</strong>
+          <p style="margin:0; font-size:0.82rem; color:#fca5a5; line-height:1.35;">${item.lockReason}</p>
+        </div>
+      `;
+    }
+
     track.appendChild(div);
   });
 }
 
-// SCREEN 5: Analyze Selected Food in Central Chamber
-function analyzeFoodChoice(food) {
-  chosenFood = food;
-  document.getElementById("analyzing-icon").textContent = food.icon;
-  document.getElementById("analyzing-label").textContent = "Rotating " + food.name + " (" + food.category + ") into chamber...";
+function selectDishById(dishId, usedHumanChoice) {
+  const entry = dishEvaluations.find(e => e.dish.id === dishId && e.eligible);
+  if (!entry) return;
+
+  overrideUsed = usedHumanChoice;
+  chosenDish = entry.dish;
+
+  document.getElementById("chamber-media").innerHTML = renderDishPhoto(chosenDish, "chamber-photo");
+  document.getElementById("analyzing-label").textContent = "Verifying " + chosenDish.name + "...";
   showScreen("screen-analyze-food");
 
   setTimeout(() => {
-    revealEvaluation(food);
-  }, 3000);
+    document.getElementById("reveal-media").innerHTML = renderDishPhoto(chosenDish, "dish-photo-lg");
+    document.getElementById("reveal-status").textContent = "🟢 Safe & Eligible: " + chosenDish.name;
+    document.getElementById("reveal-reason").textContent = entry.insightNote;
+    document.getElementById("reveal-recipe").innerHTML =
+      `<strong>Ingredients:</strong> ${chosenDish.ingredients}<br/>` +
+      `<strong>Nutritional Focus:</strong> ${chosenDish.nutrition}<br/>` +
+      `<strong>Allergen / Safety Check:</strong> ${chosenDish.allergenNote}`;
+    showScreen("screen-reveal");
+  }, 2000);
 }
 
-// SCREEN 6: Reveal Green or Amber Glow
-function revealEvaluation(selectedFood) {
-  const isUnsuitable = currentCard.unsuitable.includes(selectedFood.id);
-  const chamber = document.getElementById("reveal-chamber");
-  const statusEl = document.getElementById("reveal-status");
-  const reasonEl = document.getElementById("reveal-reason");
-  const iconEl = document.getElementById("reveal-icon");
-
-  chamber.classList.remove("green-glow", "amber-glow");
-
-  if (isUnsuitable) {
-    chamber.classList.add("amber-glow");
-    iconEl.textContent = "🟠 " + selectedFood.icon;
-    statusEl.style.color = "#fbbf24";
-    statusEl.textContent = "Less Suitable Choice: " + selectedFood.name;
-  } else {
-    chamber.classList.add("green-glow");
-    iconEl.textContent = "🟢 " + selectedFood.icon;
-    statusEl.style.color = "#34d399";
-    statusEl.textContent = "Suitable Choice: " + selectedFood.name;
-  }
-
-  reasonEl.textContent = currentCard.reasons[selectedFood.id];
-  showScreen("screen-reveal");
-}
-
-// SCREEN 7: Preparing Meal
-function startPreparingMeal() {
-  if (!chosenFood) return;
-  document.getElementById("prep-item-name").textContent = chosenFood.icon + " " + chosenFood.name + " (" + chosenFood.category + ")";
+function sendToCarousel() {
+  if (!chosenDish) return;
+  document.getElementById("prep-item-name").textContent = chosenDish.icon + " " + chosenDish.name + " (ID: " + chosenDish.id + ")";
   restartProgressBar("prep-progress");
   showScreen("screen-preparing");
 
   setTimeout(() => {
     showFinalConfirmation();
-  }, 3000);
+  }, 2500);
 }
 
-// SCREEN 8: Final Confirmation
 function showFinalConfirmation() {
-  if (!chosenFood) return;
-  document.getElementById("done-icon").textContent = chosenFood.icon;
-  document.getElementById("done-headline").textContent = overrideUsed ? "Human Decision Confirmed!" : "Selection Confirmed!";
-  document.getElementById("done-food").textContent = chosenFood.name + " (" + chosenFood.category + ")";
+  if (!chosenDish) return;
+  document.getElementById("done-media").innerHTML = renderDishPhoto(chosenDish, "dish-photo-lg");
+  document.getElementById("done-headline").textContent = overrideUsed ? "Human Choice Served!" : "Meal Served!";
+  document.getElementById("done-food").textContent = chosenDish.icon + " " + chosenDish.name;
   showScreen("screen-done");
-}
-
-function backToChallenge() {
-  showScreen("screen-challenge");
 }
 
 function resetToScanner() {
@@ -634,7 +797,7 @@ function resetToScanner() {
   showScreen("screen-scan");
   document.getElementById("start-btn").style.display = "block";
   document.getElementById("reader").innerHTML = "";
-  document.getElementById("cam-status").textContent = "Present your Genetic Identity QR Card to the scanner";
+  document.getElementById("cam-status").textContent = "Present your GENOME001–GENOME006 QR Card to the scanner";
 }
 
 window.addEventListener("load", () => {
