@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GENOME 360 — The Human Food Carousel</title>
+  <title>Nutrigenesis</title>
   <script src="jsQR.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
@@ -22,10 +23,14 @@
     #reader { width: 100%; min-height: 260px; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid #38bdf8; margin-bottom: 12px; }
     .status { text-align: center; font-size: 0.92rem; color: #94a3b8; margin-bottom: 12px; }
 
+    .name-box { margin-bottom: 14px; text-align: left; }
+    .name-box label { display: block; font-size: 0.85rem; font-weight: 700; color: #38bdf8; margin-bottom: 6px; }
+    .name-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 1rem; outline: none; }
+    .name-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25); }
+
     .card { background: #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; border: 1px solid #334155; }
     .card.challenge { border-left: 6px solid #38bdf8; }
     .tag { display: inline-block; background: #334155; color: #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 8px; margin-right: 6px; }
-
     .filter-group { margin-bottom: 16px; }
     .filter-group h3 { margin: 0 0 8px; font-size: 0.98rem; color: #38bdf8; }
     .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
@@ -48,7 +53,6 @@
 
     .btn-override { display: block; width: 100%; margin: 12px 0; padding: 16px; border-radius: 18px; border: 3px solid #fde047; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #ffffff; cursor: pointer; text-align: center; box-shadow: 0 0 25px rgba(245, 158, 11, 0.65); animation: overrideGlow 2s infinite alternate; }
     .override-title { display: block; font-size: 1.35rem; font-weight: 900; letter-spacing: 1.2px; }
-    .override-sub { display: block; font-size: 0.9rem; font-weight: 600; color: #fef08a; margin: 3px 0 6px; }
     .override-cta { display: inline-block; background: #090d16; color: #fde047; padding: 5px 15px; border-radius: 999px; font-size: 0.95rem; font-weight: 800; }
     @keyframes overrideGlow { 0% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.55); } 100% { box-shadow: 0 0 34px rgba(253, 224, 71, 0.95); } }
 
@@ -80,21 +84,40 @@
     .btn-ghost { background: transparent; border: 1px solid #334155; color: #cbd5e1; }
     .thank-you-box { text-align: center; padding: 30px 18px; background: #064e3b33; border: 2px solid #10b981; border-radius: 18px; }
     .disclaimer { margin-top: 18px; padding-top: 12px; border-top: 1px solid #1f2937; font-size: 0.76rem; color: #64748b; text-align: center; line-height: 1.4; }
+
+    .header-tagline { font-size: 1.08rem; font-weight: 800; color: #f8fafc; margin: 6px 0 3px; }
+    .header-subtagline { font-size: 0.88rem; color: #94a3b8; margin: 0; }
+
+    .blueprint-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid #334155; }
+    .blueprint-label { font-size: 0.72rem; font-weight: 800; color: #38bdf8; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 4px; }
+    .blueprint-lead { font-size: 0.96rem; font-weight: 800; color: #f8fafc; margin: 0 0 4px; }
+    .blueprint-body { font-size: 0.84rem; color: #94a3b8; margin: 0; line-height: 1.4; }
+
+    .override-lead { display: block; font-size: 1.08rem; font-weight: 800; color: #ffffff; margin: 4px 0; }
+    .override-sub { display: block; font-size: 0.86rem; font-weight: 600; color: #fef08a; margin: 2px 0 10px; line-height: 1.35; }
   </style>
 </head>
 <body>
 <div class="app">
+  <!-- MAIN HEADER -->
   <div class="header" onclick="resetToScanner()">
     <img src="logo.png" alt="Logo" class="logo" onerror="this.style.display='none'" />
-    <h1>🧬 GENOME 360</h1>
-    <p>The Human Food Carousel • Six Profiles • Five Menu Dishes</p>
+    <h1>🧬 Nutrigenesis</h1>
+    <div class="header-tagline">Your Genes. Your Nutrition. Your Choice.</div>
+    <p class="header-subtagline">AI can recommend. Human intelligence leads.</p>
   </div>
 
-  <!-- SCREEN 1: SCAN -->
+  <!-- SCREEN 1: SCAN & VISITOR NAME INPUT -->
   <div id="screen-scan" class="screen active">
     <div style="text-align:center;"><span class="stage-pill">Step 1 • Scan Profile ID</span></div>
+
+    <div class="name-box">
+      <label for="visitor-name-input">Visitor Name</label>
+      <input type="text" id="visitor-name-input" class="name-input" placeholder="Enter your name..." maxlength="30" />
+    </div>
+
     <div id="reader"></div>
-    <div class="status" id="cam-status">Present your GENOME001–GENOME006 QR Card to the scanner</div>
+    <div class="status" id="cam-status">Present your QR Card to the scanner</div>
     <button class="action btn-primary" id="start-btn" onclick="startScanner()">📷 Activate QR Card Scanner</button>
   </div>
 
@@ -103,7 +126,7 @@
     <span class="stage-pill">Step 2 • Loading Simulation</span>
     <div class="chamber-box">
       <div class="pulse-icon">🧬</div>
-      <h2 style="margin:0 0 6px; color:#38bdf8;">Loading Simulated Profile...</h2>
+      <h2 style="margin:0 0 6px; color:#38bdf8;" id="loading-profile-name">Loading Simulated Profile...</h2>
       <div class="progress-bar"><div class="progress-fill" id="dna-progress"></div></div>
     </div>
   </div>
@@ -116,6 +139,12 @@
       <h2 style="margin:4px 0 6px; font-size:1.3rem;" id="f-trait"></h2>
       <p style="margin:0; font-size:0.94rem; color:#cbd5e1;" id="f-desc"></p>
       <span class="tag" id="f-marker"></span>
+
+      <div class="blueprint-box">
+        <div class="blueprint-label">YOUR GENETIC BLUEPRINT</div>
+        <div class="blueprint-lead">Your genes provide clues, not a complete instruction manual.</div>
+        <p class="blueprint-body">AI uses your simulated genetic profile to explore nutritional connections and identify relevant food options.</p>
+      </div>
     </div>
 
     <div class="card">
@@ -152,25 +181,31 @@
       <h2 style="margin:4px 0 6px; font-size:1.3rem;" id="c-trait"></h2>
       <p style="margin:0; font-size:0.94rem; color:#cbd5e1;" id="c-desc"></p>
       <span class="tag" id="c-marker"></span>
+
+      <div class="blueprint-box">
+        <div class="blueprint-label">YOUR GENETIC BLUEPRINT</div>
+        <div class="blueprint-lead">Your genes provide clues, not a complete instruction manual.</div>
+        <p class="blueprint-body">AI uses your simulated genetic profile to explore nutritional connections and identify relevant food options.</p>
+      </div>
     </div>
 
     <div id="rec-container" class="rec-grid"></div>
 
     <button class="btn-override" onclick="openOverrideScreen()">
       <span class="override-title">HUMAN CHOICE</span>
-      <span class="override-sub">AI suggests up to 3 eligible dishes. You retain the final choice.</span>
-      <span class="override-cta">VIEW ALL 5 DISHES & STATUS →</span>
+      <span class="override-lead">AI Recommends. YOU Decide.</span>
+      <span class="override-sub">Your biology may influence your options. Your judgment makes the final decision.</span>
+      <span class="override-cta">VIEW ALL ELIGIBLE DISHES →</span>
     </button>
 
     <button class="action btn-ghost" onclick="showScreen('screen-filters')">← Edit Allergies or Preferences</button>
   </div>
-
   <!-- SCREEN 5: HUMAN CHOICE -->
   <div id="screen-override" class="screen">
     <span class="stage-pill" style="background:#7c3aed;">Step 5 • Human Choice</span>
     <div class="override-banner">
-      <div style="font-size:1.1rem; font-weight:800; color:#fde047; margin-bottom:4px;">Select Any Safe, Eligible Dish</div>
-      <div style="font-size:0.9rem; color:#fef9c3;">Medically restricted or unverified dishes remain locked for safety.</div>
+      <div style="font-size:1.1rem; font-weight:800; color:#fde047; margin-bottom:4px;">AI Recommends. YOU Decide.</div>
+      <div style="font-size:0.9rem; color:#fef9c3;">Your biology may influence your options. Your judgment makes the final decision.</div>
     </div>
 
     <button class="btn-override" onclick="cycleSafeFood()">
@@ -225,22 +260,44 @@
       <h2 style="margin:0 0 8px; color:#34d399; font-size:1.45rem;" id="done-headline">Meal Served!</h2>
       <p style="margin:0 0 10px; font-size:1.15rem; font-weight:800; color:#f8fafc;" id="done-food"></p>
       <p style="margin:0; font-size:0.94rem; color:#cbd5e1; line-height:1.5;">
-        Carousel position confirmed.<br/><strong>Always verify final ingredient labels and preparation areas.</strong>
+        <br/><strong>Always verify final ingredient labels and preparation areas.</strong>
       </p>
       <button class="action btn-primary" style="margin-top:18px;" onclick="resetToScanner()">Scan Next Visitor Card</button>
     </div>
   </div>
+</div>
 
-  <div class="disclaimer">
-    GENOME 360 | Educational simulation — not real genetic testing, diagnosis, or medical nutrition advice. Genetic susceptibility is not the same as disease.
-  </div><script>
+<script>
+// ==================== ESP32 MQTT CONNECTION (GITHUB PAGES HTTPS) ====================
+const mqttClient = typeof mqtt !== "undefined" ? mqtt.connect("wss://broker.hivemq.com:8884/mqtt") : null;
+const MQTT_TOPIC = "nutrigenesis/carousel/your_unique_id_9988";
+
+if (mqttClient) {
+  mqttClient.on("connect", () => {
+    console.log("Connected to MQTT Broker from GitHub Pages!");
+  });
+  mqttClient.on("error", (err) => {
+    console.error("MQTT Connection Error:", err);
+  });
+}
+
+function publishDishToESP32(dishNumber) {
+  if (mqttClient && mqttClient.connected) {
+    mqttClient.publish(MQTT_TOPIC, String(dishNumber));
+    console.log("Sent dish command to ESP32:", dishNumber);
+  } else {
+    console.warn("MQTT broker not connected; dish command not sent:", dishNumber);
+  }
+}
+
+// ==================== MENU & GENETIC PROFILES ====================
 const MENU_DISHES = [
   {
     id: "DISH01",
     num: 1,
     name: "Salmon sushi",
     icon: "🍣",
-    image: "dish01.jpg",
+    image: "dish01.png",
     ingredients: "Cooked salmon, sushi rice, nori, avocado and cucumber.",
     nutrition: "Protein, omega-3 fats EPA/DHA, vitamin B12 and selenium.",
     allergenNote: "Potential allergens: fish. Check sauces and seasonings for soy, wheat/gluten or sesame; do not assume they are present.",
@@ -274,7 +331,7 @@ const MENU_DISHES = [
     num: 3,
     name: "Lean beef plate",
     icon: "🥩",
-    image: "dish03.jpg",
+    image: "dish03.png",
     ingredients: "Lean beef strips, roasted potatoes and green beans; simple gluten-free seasoning.",
     nutrition: "Protein, heme iron, zinc and vitamin B12.",
     allergenNote: "No major allergen inherent in basic recipe; verify marinades, seasoning and cross-contact.",
@@ -291,7 +348,7 @@ const MENU_DISHES = [
     num: 4,
     name: "Grilled chicken plate",
     icon: "🍗",
-    image: "dish04.jpg",
+    image: "dish04.png",
     ingredients: "Grilled chicken breast, rice, broccoli and carrots; simple gluten-free seasoning.",
     nutrition: "Protein, niacin (B3), vitamin B6 and selenium.",
     allergenNote: "No major allergen inherent in basic recipe; verify marinades, seasoning and cross-contact.",
@@ -308,7 +365,7 @@ const MENU_DISHES = [
     num: 5,
     name: "Mediterranean power salad",
     icon: "🥗",
-    image: "dish05.jpg",
+    image: "dish05.png",
     ingredients: "Chickpeas, quinoa, spinach, cucumber, cherry tomatoes, lemon and olive oil dressing.",
     nutrition: "Plant protein, fiber, folate, iron, magnesium and vitamin C.",
     allergenNote: "Check chickpea/legume allergy and dressing ingredients. Walnuts are not included in this standard recipe.",
@@ -417,13 +474,23 @@ let videoStream = null;
 let scanLoop = null;
 let currentCardCode = "GENOME001";
 let currentCard = GENETIC_CARDS.GENOME001;
+let customVisitorName = "";
 let dishEvaluations = [];
 let safeCarouselIndex = 0;
 let overrideUsed = false;
 let chosenDish = null;
 
+function getActiveVisitorName() {
+  return customVisitorName ? customVisitorName.toUpperCase() : currentCard.visitorName;
+}
+
+function getDisplayTitle() {
+  const traitPart = currentCard.title.split("|")[1] || currentCard.title;
+  return getActiveVisitorName() + " |" + traitPart;
+}
+
 function renderDishPhoto(dish, cssClass) {
-  return `<img src="${dish.image}" alt="${dish.name}" class="${cssClass}" onerror="this.outerHTML='<div style=\\'font-size:3.2rem; margin:8px 0;\\'>${dish.icon}</div>'" />`;
+  return `<img src="${dish.image}" alt="${dish.name}" class="${cssClass}" onerror="this.outerHTML='<div style=\'font-size:3.2rem; margin:8px 0;\'>${dish.icon}</div>'" />`;
 }
 
 function showScreen(id) {
@@ -524,11 +591,16 @@ function stopScanner() {
     videoStream = null;
   }
 }
-
 function startDnaAnalysis(code) {
   currentCardCode = code;
   currentCard = GENETIC_CARDS[code];
   if (!currentCard) return;
+
+  const inputEl = document.getElementById("visitor-name-input");
+  customVisitorName = inputEl ? inputEl.value.trim() : "";
+
+  document.getElementById("loading-profile-name").textContent =
+    "Loading " + getActiveVisitorName() + "'s Simulated Profile...";
 
   restartProgressBar("dna-progress");
   showScreen("screen-analyzing-dna");
@@ -541,7 +613,7 @@ function startDnaAnalysis(code) {
 function openFiltersScreen(code) {
   currentCard = GENETIC_CARDS[code];
   document.getElementById("f-card-id").textContent = "PROFILE ID: " + code;
-  document.getElementById("f-trait").textContent = currentCard.title;
+  document.getElementById("f-trait").textContent = getDisplayTitle();
   document.getElementById("f-desc").textContent = currentCard.visitorText;
   document.getElementById("f-marker").textContent = "Educational Focus: " + currentCard.marker;
 
@@ -626,9 +698,10 @@ function applyFiltersAndShowMenu() {
   renderRecommendations();
   showScreen("screen-challenge");
 }
+
 function renderRecommendations() {
   document.getElementById("c-card-id").textContent = "PROFILE ID: " + currentCardCode;
-  document.getElementById("c-trait").textContent = currentCard.title;
+  document.getElementById("c-trait").textContent = getDisplayTitle();
   document.getElementById("c-desc").textContent = currentCard.visitorText;
   document.getElementById("c-marker").textContent = "Educational Focus: " + currentCard.marker;
 
@@ -674,7 +747,6 @@ function renderRecommendations() {
     container.appendChild(card);
   });
 }
-
 function openOverrideScreen() {
   overrideUsed = true;
   const firstSafe = dishEvaluations.findIndex(e => e.eligible);
@@ -725,7 +797,7 @@ function renderAllDishesCarousel() {
       `;
       div.onclick = () => selectDishById(item.dish.id, true);
     } else {
-      const lockBadge = item.statusType === "medical-block" ? "RESTRICTED" : "PREFERENCE";
+      const lockBadge = item.statusType === "medical-block" ? "RESTRICTED" : "EXCLUDED";
       div.innerHTML = `
         <div>
           <div style="font-size:0.76rem; color:#f87171; font-weight:800; margin-bottom:6px;">${lockBadge}</div>
@@ -765,8 +837,12 @@ function selectDishById(dishId, usedHumanChoice) {
 
 function sendToCarousel() {
   if (!chosenDish) return;
+
+  // Trigger ESP32 motor via MQTT using the dish's compartment number (1 to 5)
+  publishDishToESP32(chosenDish.num);
+
   document.getElementById("prep-media").innerHTML = renderDishPhoto(chosenDish, "dish-photo-lg");
-  document.getElementById("prep-item-name").textContent = chosenDish.name + " (ID: " + chosenDish.id + ")";
+  document.getElementById("prep-item-name").textContent = chosenDish.name;
   restartProgressBar("prep-progress");
   showScreen("screen-preparing");
 
@@ -777,18 +853,24 @@ function sendToCarousel() {
 
 function showFinalConfirmation() {
   if (!chosenDish) return;
+  const name = getActiveVisitorName();
   document.getElementById("done-media").innerHTML = renderDishPhoto(chosenDish, "dish-photo-lg");
-  document.getElementById("done-headline").textContent = overrideUsed ? "Human Choice Served!" : "Meal Served!";
+  document.getElementById("done-headline").textContent = overrideUsed
+    ? `Human Choice Served for ${name}!`
+    : `Meal Served for ${name}!`;
   document.getElementById("done-food").textContent = chosenDish.name;
   showScreen("screen-done");
 }
 
 function resetToScanner() {
   stopScanner();
+  customVisitorName = "";
+  const inputEl = document.getElementById("visitor-name-input");
+  if (inputEl) inputEl.value = "";
   showScreen("screen-scan");
   document.getElementById("start-btn").style.display = "block";
   document.getElementById("reader").innerHTML = "";
-  document.getElementById("cam-status").textContent = "Present your GENOME001–GENOME006 QR Card to the scanner";
+  document.getElementById("cam-status").textContent = "Present your QR Card to the scanner";
 }
 
 window.addEventListener("load", () => {
@@ -799,5 +881,3 @@ window.addEventListener("load", () => {
 </script>
 </body>
 </html>
-
-</div>
